@@ -1,0 +1,114 @@
+---
+name: feature-dev
+description: "依計劃實作、按驗收條件寫測試、建立／更新 PR；PR 與 E2E 完成後由 code-review 做獨立審查。實作階段使用。"
+---
+
+# Feature Development
+
+## 目標
+
+把計劃變成可合併的程式碼與 PR。重點不是「有寫測試」，而是**每個 AC 都有對應的驗證**。獨立 code review 不在這個階段跑；PR 建立且 E2E 完成後，才載入 `code-review`。
+
+## 前置
+
+- `impl-plan` 的 gate 已通過。
+- 有 `requirement.md`（R／AC）與 `plan.md`（含測試計劃）。
+- 知道 base branch、PR 大小、feature flag 策略。
+
+## 步驟 1：實作
+
+### 規則
+
+- 照 spec 與計劃做；不要順手加需求或大重構。
+- 每個 commit 聚焦一件事，message 寫清楚「為什麼」而不只是「改了什麼」。
+- 較大的 PR 要能逐 commit 說明；如果做不到，考慮拆 PR。
+- 需要 feature flag 的行為，預設關閉，並寫清楚開啟條件。
+- 錯誤處理、logging、metrics 依 repo 慣例補上。
+- 不要 commit secret、debug code、commented-out code、無 ticket 的 TODO。
+- 保持向後相容；破壞性變更要照 `api-alignment` 的部署順序。
+
+### 實作與計劃不一致時
+
+停下來判斷：
+
+- 只是檔案／步驟不同 → 更新 `plan.md`，繼續。
+- 設計需要改變 → 回到 `impl-plan`，必要時回 `requirement-check`／`api-alignment`，重跑 gate。
+- 發現 spec 有問題 → 回到需求階段，不要自己發明行為。
+
+不要用「先這樣，之後再補」把設計問題藏起來；要嘛現在解，要嘛開票並記錄。
+
+## 步驟 2：依 AC 寫測試
+
+- 每個 AC 至少一個自動化測試（unit／integration，或計畫中指定由 E2E 覆蓋）；E2E 在 `e2e-verify` 階段補。
+- 測試名稱帶 AC 編號，例如 `AC-3: rejects checkout when email is unverified`。
+- 測行為，不要測實作細節；不要為了讓 mock 過而寫沒有意義的 assertion。
+- 補 negative case、邊界、錯誤轉換、權限。
+- 測試要 deterministic：不要 sleep、不要依賴執行順序、不要共用可變狀態。
+- 用 repo 既有的 fixture／factory／helper，不要自己發明一套。
+- 跑 repo 的 lint、typecheck、unit、integration；把指令與結果留下。
+
+若某個 AC 不適合自動化，在測試計劃與 PR 寫清楚原因與手動驗證步驟。
+
+## 步驟 3：自檢
+
+在建立 PR 前，自己先看一次 diff：
+
+- [ ] 每個 AC 都有對應的程式碼與測試
+- [ ] 沒有 unrelated change、debug log、死碼
+- [ ] 錯誤處理與使用者提示符合 spec
+- [ ] 權限／tenant 隔離正確
+- [ ] migration 可回滾／向後相容
+- [ ] feature flag 預設值正確
+- [ ] config／env／文件已更新
+- [ ] 沒有 secret、個資、敏感資料進 log
+- [ ] PR 大小合理；太大就拆
+
+## 步驟 4：建立／更新 PR
+
+使用 `../dev-flow/references/pr-template.md`。至少包含五段：
+
+1. 需求規格（ClickUp + AC）
+2. 改了什麼（大 PR 逐 commit）
+3. 行為變動
+4. E2E 測試清單（此時可先寫計畫，`e2e-verify` 再補結果）
+5. 合併策略（先寫已知的，`pre-merge-check` 再補完整）
+
+另外附：
+
+- 測試證據（指令、通過數、失敗說明）
+- UI 變更的截圖／錄影
+- 風險與回滾
+- 需要 reviewer 特別看的地方
+
+PR description 要讓沒參與討論的人看得懂；不要只貼 ticket 連結。
+
+## 步驟 5：Gate
+
+| 結論 | 條件 |
+| --- | --- |
+| `PASS` | 所有 AC 有實作與測試；lint／typecheck／unit／integration 綠；PR 五段完整（E2E 段可先寫計畫） |
+| `PASS WITH RISKS` | 只剩 minor／follow-up；每項有 ticket 或負責人 |
+| `BLOCKED` | 有 blocker/major 未解；測試失敗；PR 缺少必要資訊 |
+
+通過後進入 Handoff。
+
+## 步驟 6：Handoff
+
+PR 建立後，這個階段的主要工作就完成了。接著：
+
+1. 載入 `e2e-verify`，把 E2E 測試寫進 repo、跑完、把清單與證據補進 PR。
+2. E2E 全部通過後，載入 `code-review`（full 模式）做獨立 code review。
+3. Code review 的 triage 在 `code-review` skill 的步驟 3；修正後若行為有變，回到 `e2e-verify` 重跑受影響的測試。
+
+**不要在 PR 未建立或 E2E 未完成時跑 code review。**
+
+## 反模式
+
+- 先寫 code 再回頭補 spec／AC。
+- 測試只測 mock，沒有測行為。
+- 為了讓測試過而改產品行為，或 skip 失敗測試。
+- PR 太大、commit 混在一起，reviewer 無法逐段看。
+- PR 還沒建立或 E2E 還沒跑完就送 code review。
+- 把 code review 的 triage 塞回這個階段的 gate，讓 PR 遲遲不能進 E2E。
+- 修正後沒有重跑測試，或沒有更新 PR。
+- 把 spec 問題當成 code review 問題，在地端硬補。

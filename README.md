@@ -1,0 +1,206 @@
+# Dev Flow Skills
+
+一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求 → 對齊 → 規劃 → 實作 → E2E → code review → 人工 review → 合併 → 文件」變成一條有 gate、有產出、可重跑的流程。
+
+## 包含的 skills
+
+| Skill ID | 階段 | 用途 |
+| --- | --- | --- |
+| `initial` | 0. Initial | 確認任務資訊、解析工具與預設 code review engine、建立 `config.md` |
+| `dev-flow` | 總控 | 流程狀態機、gate 規則、回溯、審查隔離與 PR 規範 |
+| `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾 |
+| `api-alignment` | 2. 前後端對齊 | 對齊 API 契約、部署順序、相容性與回滾 |
+| `impl-plan` | 3. 規劃 | 產出實作計劃與測試計劃 |
+| `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求 |
+| `feature-dev` | 4. 實際開發 | 依 spec 實作、依 AC 寫測試、建立 PR |
+| `e2e-verify` | 5. 測試 | 用 Playwright 自動跑 E2E，測試案例留在 repo |
+| `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證 |
+| `review-response` | 7. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
+| `pre-merge-check` | 8. 合併前（可選） | 衝突 PR／分支、合併順序、部署與回滾、PR 完整性 |
+| `post-merge-docs` | 9. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
+
+## 使用方式
+
+這個 repo 已經有 `AGENTS.md` 與 `.agents/skills/`。`.agents/skills/` 是跨 agent 的共用位置，OpenCode 會自動發現；`AGENTS.md` 會自動載入。
+
+開始一個任務：
+
+```text
+用 dev-flow 流程處理這個任務：<ClickUp URL>
+```
+
+或先做初始化：
+
+```text
+@initial 開始 <TASK-ID 或 ClickUp URL>
+```
+
+`initial` 會建立 `.dev-flow/<TASK-ID>/config.md`，解析環境工具與預設 code review engine，然後交給 `dev-flow`。
+
+也可以只載入單一階段，例如：
+
+```text
+@requirement-check 檢查 <ClickUp URL>
+@impl-plan 為 <TASK-ID> 寫計劃
+@plan-review 審查 <TASK-ID> 的計劃
+@e2e-verify 跑 <TASK-ID> 的 E2E
+@code-review 用 full 模式看 <PR>
+@review-response 處理 <PR> 的人工 review
+```
+
+### 在其他 repo 使用
+
+複製 `.agents/skills/` 與 `AGENTS.md` 到目標 repo，或在 `opencode.json(c)` 加入：
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["/Users/chao/dev-flow/.agents/skills"]
+}
+```
+
+Claude Code 另外需要 `.claude/skills` 指向 `.agents/skills`：
+
+```bash
+ln -s ../.agents/skills .claude/skills
+```
+
+要全域使用，可把此路徑加進 `~/.config/opencode/opencode.json(c)` 的 `skills` 陣列。
+
+## 流程
+
+```text
+Initial（initial：任務資訊、工具、code review engine）
+  │ gate
+  ▼
+需求確認（requirement-check）
+  │ gate
+  ▼
+API 對齊（api-alignment，可跳過，需記錄理由）
+  │ gate
+  ▼
+規劃（impl-plan）
+  │
+  ▼
+獨立計劃審查（plan-review：需求冷讀、程式碼熱讀）
+  │ gate
+  ▼
+實作 + AC 測試 + PR（feature-dev）
+  │ gate
+  ▼
+E2E 測試（e2e-verify）
+  │ gate
+  ▼
+獨立 code review（code-review / full：PR＋E2E 完成後）
+  │ gate
+  ▼
+他人 review（review-response）
+  │
+  ▼
+獨立 comment 查證（code-review / comments）
+  │
+  ▼
+主 agent／實作 agent 逐點決定 + 修正 + 回覆
+  │ gate
+  ▼
+合併前檢查（pre-merge-check，可選）
+  │
+  ├─ code-review / full（新 reviewer）
+  └─ 衝突／合併順序／部署／回滾
+  │ gate
+  ▼
+合併後文件（post-merge-docs）
+```
+
+**Code review 的觸發時機**：PR 建立且 E2E 全部跑完後，才載入 `code-review`。不要在 PR 未建立或 E2E 未完成時做獨立 code review。
+
+任何階段發現規格或設計缺陷，都回到最早受影響的階段重跑，不在地端硬補。
+
+## 審查隔離矩陣
+
+| 審查 | 可以讀 | 不要讀 |
+| --- | --- | --- |
+| `plan-review` | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review |
+| `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
+| `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
+
+三個原則：
+
+1. **需求冷讀**：計劃 reviewer 不看需求，計劃必須自包含。
+2. **程式碼熱讀**：計劃 reviewer 可以讀 code，驗證計劃的假設是否成立。
+3. **查證與決策分離**：reviewer 只給證據與判定；fix／won't fix 由有 context 的實作者決定。
+
+### 預設 code review skill
+
+`code-review` 是隔離層，不發明另一套方法論。實際的 review 引擎由 `initial` 在任務開始時解析：
+
+- 先找專案／全域是否已有 `code-review`、`review` 等 skill。
+- 找到一個可用且不會自動讀 plan／memory／改檔案的 → 寫進 `config.md` 的 `code_review.engine`。
+- 找不到，或找到的會破壞隔離 → 用 `code-review` 的內建清單。
+
+若團隊已有固定的 code review skill，也可以在 `config.md` 直接指定，不用讓 `initial` 每次猜。
+
+## 設計原則
+
+- **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有計劃、測試、PR 都對應 AC 編號。
+- **Gate 不能口頭通過**：每個階段有明確的產出與通過條件；blocker 未解就停。
+- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。
+- **Code review 在 PR＋E2E 後**：reviewer 看的是已建立、已驗證的 PR，不是還在修的版本。
+- **查證與決策分離**：reviewer 不替實作者決定要不要修；實作者要逐項查證後決定修正、保留、開票或回頭改規格。
+- **證據優先**：測試指令、輸出、trace、截圖、commit SHA 都要留下。
+- **小 PR、可回滾**：大 PR 逐 commit 說明；跨端變更要寫部署順序與回滾。
+
+## 產出物
+
+工作筆記預設放在 `.dev-flow/<TASK-ID>/`（建議加進 `.gitignore`）：
+
+```text
+.dev-flow/<TASK-ID>/
+├── state.md          # 目前階段、gate、未解事項
+├── config.md         # 工具、code review engine、memory 來源
+├── requirement.md    # Requirement Brief + AC
+├── api.md            # API 契約與部署順序
+├── plan.md           # 實作計劃 + 測試計劃
+├── review-plan.md    # 計劃審查原文 + triage
+├── review-code.md    # 階段 6 code review 原文 + triage
+├── e2e.md            # E2E 清單與證據
+├── review-human.md   # 人工 comment 查證 + 主 agent triage + 回覆
+└── review-merge.md   # 合併前 code review 原文 + triage
+```
+
+團隊要留存的內容同步到 PR description 與 ClickUp；`.dev-flow/` 只是工作區。
+
+## 檔案結構
+
+```text
+AGENTS.md                     # always-on 流程入口與審查規則（OpenCode／Codex／Cursor 等）
+CLAUDE.md                     # 指向 AGENTS.md，給 Claude Code
+README.md
+.agents/skills/               # 跨 agent 的 canonical skill 位置
+├── initial/SKILL.md
+├── dev-flow/
+│   ├── SKILL.md
+│   └── references/
+│       ├── independent-review.md
+│       └── pr-template.md
+├── requirement-check/SKILL.md
+├── api-alignment/SKILL.md
+├── impl-plan/SKILL.md
+├── plan-review/SKILL.md
+├── feature-dev/SKILL.md
+├── e2e-verify/SKILL.md
+├── code-review/SKILL.md
+├── review-response/SKILL.md
+├── pre-merge-check/SKILL.md
+└── post-merge-docs/SKILL.md
+.claude/skills -> ../.agents/skills  # Claude Code 相容
+```
+
+## 可自訂的地方
+
+- **預設 code review skill**：在 `.dev-flow/<TASK-ID>/config.md` 指定 `code_review.engine`，或讓 `initial` 自動解析。
+- **計劃審查的 memory 來源**：在 `config.md` 指定哪些檔案／MCP 算專案 memory；記得排除本次需求內容。
+- **嚴重度定義**：blocker / major / minor / nit 的門檻，依團隊調整。
+- **工件位置**：改用 PR comment、ClickUp 或 `docs/`，只要每個階段都能拿到。
+- **跳過條件**：例如純內部重構可跳過 `api-alignment`，但要在 `state.md` 記錄理由。
+- **工具**：ClickUp MCP、GitHub CLI、Playwright 都可替換；skill 會先找環境中可用的工具，找不到才請使用者提供資料。

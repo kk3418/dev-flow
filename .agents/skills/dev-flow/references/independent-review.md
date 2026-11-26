@@ -1,0 +1,136 @@
+# Independent Review Protocol
+
+這份文件定義獨立審查的共用規則。實際的 prompt、輸入清單與輸出格式在兩個 skill：
+
+- `../../plan-review/SKILL.md`：計劃審查（對需求冷讀、對程式碼熱讀）
+- `../../code-review/SKILL.md`：code review（full）與人工 comment 查證（comments）
+
+## 為什麼要獨立
+
+實作者與作者最難看到自己的盲點。獨立 reviewer 的價值來自：
+
+- **沒有作者的理由**：不會被「因為……所以這樣做」說服。
+- **沒有先前的討論**：不會被既有結論錨定。
+- **不同的 context**：會把沒寫清楚的地方當成缺陷，而不是自動補腦。
+
+要保留這些價值，**不能**把目前對話、需求、作者推理整包丟給 reviewer。給什麼、不給什麼，取決於審查種類。
+
+## 審查類型與 context 隔離
+
+> Code review engine 由 `initial` 解析並寫入 `.dev-flow/<TASK-ID>/config.md` 的 `code_review.engine`；未設定時使用 `code-review` 的內建清單。
+
+| 審查 | Skill／模式 | 時機 | 可以讀 | 不要讀 | 產出 |
+| --- | --- | --- | --- | --- | --- |
+| 計劃審查 | `plan-review` | 規劃 gate 前 | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review | `review-plan.md` |
+| Code review | `code-review` / full | PR＋E2E 完成後、合併前 | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md`、`review-merge.md` |
+| Comment 查證 | `code-review` / comments | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage | `review-human.md` |
+
+### 名詞
+
+- **需求冷讀**：reviewer 不看 spec／AC 原文、ClickUp、需求討論。計劃必須自己說清楚。
+- **程式碼熱讀**：reviewer 可以讀 repo code、專案文件、專案 memory，驗證計劃的假設。
+- **查證與決策分離**：reviewer 只判斷「這條意見是否成立、證據是什麼」；fix／won't fix 由有 context 的實作者決定。
+
+### 為什麼計劃審查可以讀 code，卻不能讀需求
+
+- 讀 code 才能驗證計劃的檔案、模組、API、migration、指令是否真實可行。
+- 讀需求會讓 reviewer 變成「規格覆蓋率檢查器」，失去「計劃是否自包含」的視角，也容易被作者的取捨說服。
+- 需求覆蓋由 `requirement-check` 的 AC 與 `impl-plan` 的 AC matrix 負責，不是計劃審查的責任。
+
+### 為什麼 code review 不能讀 plan／memory
+
+- Plan 是作者的意圖與辯解；reviewer 看了會傾向「計劃有寫就好」，而不是「code 是否真的正確」。
+- Memory 可能含先前的結論、triage、作者推理，會造成 anchoring。
+- Code review 的判斷依據應該是：PR、diff、需求卡、PR 附帶文件、code、測試證據。
+- **時機**：PR 已建立且 E2E 全部跑完後才跑 full review；不要讓 reviewer 看還在修的版本。
+
+## 共用規則
+
+1. **全新 session**：用 `subagent`，不要傳 `sessionID`；不要讓 reviewer 繼承目前對話。
+2. **唯讀**：reviewer 只能讀與執行測試，不能改檔案、不能 commit。
+3. **給原始素材**：diff 用 `git diff`／`gh pr diff`，不要只給作者整理的摘要。
+4. **要求證據**：每個 finding 要有檔案:行、為什麼重要、建議；不確定的標「需要確認」。
+5. **不要預設 reviewer 是對的**：作者要逐項 triage；reviewer 的判定也可能錯。
+6. **查證與決策分離**：reviewer 只查證與建議，不決定 fix／won't fix。
+7. **保存原文**：review 輸出原封不動存到 `review-*.md`，不要只留摘要。
+8. **一次一個關注點**：可以開多個 reviewer（正確性、安全、測試），但每個都要獨立 context，不要讓它們互相污染。
+9. **重大修改後換 reviewer**：計劃設計有實質變更、或 code 有大幅改動時，用新的 reviewer；不要讓原 reviewer 確認自己的建議。
+10. **Memory 衛生**：若 memory／專案文件混有本次需求內容，先排除或改用只含專案知識的摘要。若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容，並在輸出註明是否受到污染。
+
+## 嚴重度定義
+
+| 嚴重度 | 定義 | 處理 |
+| --- | --- | --- |
+| `blocker` | 安全漏洞、資料遺失、規格核心行為錯誤、build／測試失敗、無法回滾 | 必須修正或具名 waiver；不能合併 |
+| `major` | 可能造成 bug／regression、重要 AC 缺測試、明顯效能或維運風險 | 修正，或開票 + 具名 waiver |
+| `minor` | 邊界案例、可維護性、次要測試缺口 | 可修、可開票、可記錄 |
+| `nit` | 風格、命名、個人偏好 | 可忽略，但不要累積太多 |
+
+## Triage
+
+每一條 finding 都要有一行紀錄：
+
+```markdown
+| # | 嚴重度 | 問題 | 查證 | 決定 | 理由 | Commit／Ticket |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | blocker | ... | 對照 AC-2、重現 | Fix | ... | abc123 |
+| 2 | major | ... | 查 code，實際不會發生 | Won't fix | ... | — |
+| 3 | minor | ... | 超出範圍 | Follow-up | ... | TICKET-1 |
+```
+
+決定：
+
+- **Fix**：修正，補／改測試。
+- **Won't fix**：不修，寫證據與理由。
+- **Clarify**：需要需求方／API 擁有者決定。
+- **Follow-up**：開票，不在這個 PR 做。
+- **Escalate**：與 reviewer 僵持，找 owner／tech lead 決定。
+
+規則：
+
+- Blocker／major 不能只寫「之後再說」；要嘛修，要嘛具名 waiver。
+- 不要因為 finding 很多就只挑簡單的修；先處理 blocker/major。
+- 修正後重跑測試；行為有變就更新 PR。
+- 如果 finding 揭露 spec／設計問題，回到前面的階段，不要只補 code。
+- Triage 由有 context 的實作者／主 agent 做，不是 reviewer。
+
+## 記錄格式
+
+`review-plan.md` / `review-code.md` / `review-human.md` / `review-merge.md` 建議長這樣：
+
+```markdown
+# Review Log — <TASK-ID> — <種類>
+
+- Reviewer session: <id／時間>
+- 輸入: <diff SHA／plan 版本／comment IDs>
+- 隔離檢查: <確認沒有違反該審查類型的禁止輸入；或註明污染>
+- 結論: PASS / PASS WITH RISKS / BLOCKED
+
+## Findings（原文）
+
+<reviewer 輸出，原封不動>
+
+## Triage
+
+| # | 嚴重度 | 問題 | 查證 | 決定 | 理由 | Commit／Ticket |
+| --- | --- | --- | --- | --- | --- | --- |
+
+## 後續
+
+- 回到哪個階段：
+- 重跑哪些 gate：
+```
+
+## 反模式
+
+- 把目前對話摘要丟給 reviewer，讓它繼承作者的結論。
+- 計劃審查時給規格，失去需求冷讀效果。
+- Code review 時給 plan／memory／先前的 triage，讓 reviewer 被作者意圖錨定。
+- 只給作者整理的 diff 摘要，不給原始 diff。
+- 讓 reviewer 修改程式碼，失去獨立性。
+- 修正後沿用同一個 reviewer，讓它確認自己的建議。
+- 把 reviewer 的每個建議當命令，沒有查證。
+- 把 reviewer 的判定當最終決定，沒有區分查證與決策。
+- 只留下「LGTM」，沒有具體檢查。
+- 把 blocker 降級成 minor 只為了通過 gate。
+- Review log 只留摘要，沒有原文與 triage。
