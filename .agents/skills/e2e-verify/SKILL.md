@@ -195,7 +195,7 @@ npx playwright show-trace <trace-path>
 | `PASS WITH RISKS` | 有明確的環境限制或缺口；已記錄手動驗證方式與 ticket |
 | `BLOCKED` | 關鍵 E2E 失敗；測試不穩定且未隔離；測試沒有進 repo |
 
-通過後載入 `code-review`（full 模式）；code review triage 完成後，再載入 `review-response`（若已有人工 review）或 `pre-merge-check`。
+通過後載入 `code-review`（full 模式）；code review triage 完成後，再載入 `review-response`（若已有人工 review）；完成後進入 `pre-merge-check`。
 
 不要在 E2E 還沒全部跑完時送 code review。
 

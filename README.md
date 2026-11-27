@@ -16,7 +16,7 @@
 | `e2e-verify` | 5. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
 | `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證 |
 | `review-response` | 7. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
-| `pre-merge-check` | 8. 合併前（可選） | 衝突 PR／分支、合併順序、部署與回滾、PR 完整性 |
+| `pre-merge-check` | 8. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；pre-merge code review 選用 |
 | `post-merge-docs` | 9. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
 
 ## 使用方式
@@ -91,7 +91,7 @@ API 對齊（api-alignment，可跳過，需記錄理由）
 E2E 測試（e2e-verify：本機跑完並記錄到 PR）
   │ gate
   ▼
-獨立 code review（code-review / full：PR＋E2E 完成後）
+獨立 code review（code-review / full：PR＋E2E 完成後，階段 6 必要）
   │ gate
   ▼
 他人 review（review-response）
@@ -103,7 +103,7 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 主 agent／實作 agent 逐點決定 + 修正 + 回覆
   │ gate
   ▼
-合併前檢查（pre-merge-check，可選）
+合併前檢查（pre-merge-check：merge readiness 必要；pre-merge code review 選用）
   │
   ├─ code-review / full（新 reviewer）
   └─ 衝突／合併順序／部署／回滾

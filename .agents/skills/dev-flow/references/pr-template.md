@@ -112,5 +112,6 @@
 - [ ] 監控／告警已加
 - [ ] Feature flag 預設關閉
 - [ ] Migration／rollback 已驗證
-- [ ] 合併策略與衝突 PR 已確認
+- [ ] pre-merge-check 的 merge readiness 已完成（衝突、合併順序、部署、rollback）
+- [ ] pre-merge code review 若有跑，findings 已 triage；沒跑已記錄理由
 - [ ] 沒有 secret／debug code／未開票的 TODO

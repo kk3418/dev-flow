@@ -27,13 +27,14 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 | 5 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 無未解 blocker/major；findings 已 triage |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 每條經獨立查證、主 agent 決定、回覆、修正；threads resolved |
-| 8 | 合併前（可選） | `pre-merge-check` + `code-review`（full） | 準備合併 | 新 reviewer 無新 blocker；合併策略、部署、rollback 已寫 |
+| 8 | 合併前 | `pre-merge-check` + `code-review`（full，選用） | 準備合併 | Merge readiness 完成；若有跑 pre-merge code review，無新 blocker；合併策略、部署、rollback 已寫 |
 | 9 | 合併後 | `post-merge-docs` | 已合併 | 文件更新、部署驗證、任務關閉、follow-up 建票 |
 
 ### 跳過規則
 
 - 階段 2 可跳過：沒有 API／事件／共用契約變更，且沒有其他團隊依賴。必須在 `state.md` 寫「跳過理由 + 誰確認」。
-- 階段 8 可跳過：小且低風險的變更。建議在以下情況執行：跨團隊、DB migration、auth／payment／權限、公開 API、超過約 400 行 diff、或使用者要求。
+- 階段 8 不可跳過：每個 PR 合併前都要做 merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。小且低風險的變更可以做輕量檢查，但不能完全跳過。
+- 階段 8 的「新一輪 code review」是選用，由使用者決定要不要跑；若跳過，在 `state.md` 記錄理由，並以階段 6 的 code review 為準。
 - 其他階段不得跳過。若真的不適用，記為 `N/A` 並寫理由，不要假裝 PASS。
 
 ## Stage 0：Initial
@@ -175,7 +176,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - **PR 建立且 E2E 通過後，才跑 `code-review` full。**
 - `plan-review` 與 `code-review` 的 blocker/major 已修正或具名 waiver。
 - 人工 review 每條都經獨立查證、主 agent／實作 agent 決定、回覆與處理。
-- 合併策略與回滾已寫。
+- `pre-merge-check` 完成：合併策略、衝突、部署與回滾已確認；pre-merge code review 若有跑，findings 已 triage；沒跑則已記錄理由。
 - 合併後文件更新、ClickUp 任務關閉、follow-up 已建票。
 
 ## 反模式
@@ -189,6 +190,8 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
 - reviewer 說什麼就改什麼，沒有查證。
 - 在 `pre-merge-check` 重做逐行 code review，而不是用 `code-review`。
+- 把 `pre-merge-check` 當成可選而跳過 merge readiness。
+- 使用者沒要求就自動跑第二次（pre-merge）code review。
 - 為了讓測試過而改產品行為，或把失敗測試 skip 掉。
 - PR 很大、沒有逐 commit 說明，卻要求別人 review。
 - 合併前才發現 migration 順序或 feature flag 有問題。

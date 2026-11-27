@@ -20,11 +20,11 @@ description: "獨立 code review：用全新 context 的 subagent，只讀 PR／
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋E2E 完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審 |
+| PR＋E2E 完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審（必要） |
 | `review-response` | comments | 查證人工 review 的每一條意見 |
-| `pre-merge-check` | full | 合併前用新的 reviewer 再看一次 |
+| `pre-merge-check` | full | 合併前用新的 reviewer 再看一次（選用，由使用者決定） |
 
-**觸發時機**：full 模式只在 PR 已建立、E2E 全部跑完後執行。不要在 PR 未建立或 E2E 未完成時跑獨立 code review。
+**觸發時機**：full 模式只在 PR 已建立、E2E 全部跑完後執行。階段 6 的 full review 是必要；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定，沒跑時要記錄理由。
 
 > 嚴重度定義、triage 格式與共用規則見 `../dev-flow/references/independent-review.md`。
 

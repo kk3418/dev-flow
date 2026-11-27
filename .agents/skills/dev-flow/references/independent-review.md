@@ -22,7 +22,7 @@
 | 審查 | Skill／模式 | 時機 | 可以讀 | 不要讀 | 產出 |
 | --- | --- | --- | --- | --- | --- |
 | 計劃審查 | `plan-review` | 規劃 gate 前 | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review | `review-plan.md` |
-| Code review | `code-review` / full | PR＋E2E 完成後、合併前 | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md`、`review-merge.md` |
+| Code review | `code-review` / full | 階段 6（必要）／pre-merge（選用） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md`、`review-merge.md` |
 | Comment 查證 | `code-review` / comments | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage | `review-human.md` |
 
 ### 名詞
@@ -42,7 +42,7 @@
 - Plan 是作者的意圖與辯解；reviewer 看了會傾向「計劃有寫就好」，而不是「code 是否真的正確」。
 - Memory 可能含先前的結論、triage、作者推理，會造成 anchoring。
 - Code review 的判斷依據應該是：PR、diff、需求卡、PR 附帶文件、code、測試證據。
-- **時機**：PR 已建立且 E2E 全部跑完後才跑 full review；不要讓 reviewer 看還在修的版本。
+- **時機**：階段 6 的 full review 在 PR 已建立且 E2E 全部跑完後執行，是必要的；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定。不要讓 reviewer 看還在修的版本。
 
 ## 共用規則
 

@@ -20,10 +20,10 @@
 | 5 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | 無未解 blocker/major；findings 已 triage |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | 每條 comment 經獨立查證、主 agent 決定、回覆、resolve |
-| 8 | 合併前（可選） | `pre-merge-check` + `code-review`（full） | 新 reviewer 無新 blocker；合併策略、部署、rollback 已寫 |
+| 8 | 合併前 | `pre-merge-check`（+ `code-review` full，選用） | Merge readiness 完成；若有跑 pre-merge code review，無新 blocker；合併策略、部署、rollback 已寫 |
 | 9 | 合併後 | `post-merge-docs` | 文件、部署驗證、ClickUp、follow-up 完成 |
 
-**Code review 的觸發時機**：PR 建立且 E2E 全部跑完後，才載入 `code-review`。不要在 PR 還沒建立或 E2E 還沒跑完時就做獨立 code review。
+**Code review 的觸發時機**：階段 6 的 full review 在 PR 建立且 E2E 全部跑完後執行，是必要的。階段 8 的 pre-merge code review 是選用，由使用者決定；沒跑要記錄理由，並以階段 6 的 review 為準。
 
 ## 審查隔離（必守）
 
@@ -72,4 +72,6 @@
 - 把需求規格傳給 plan reviewer。
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
 - 在 PR 未建立或 E2E 未完成時就做獨立 code review。
+- 把 `pre-merge-check` 當成可選而跳過 merge readiness。
+- 使用者沒要求就自動跑第二次（pre-merge）code review。
 - 為讓測試過而改產品行為或 skip 測試。

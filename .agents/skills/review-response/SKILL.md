@@ -133,7 +133,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 | `PASS WITH RISKS` | 只剩 minor／follow-up；已開票或有具名 waiver |
 | `BLOCKED` | 有未回覆的 blocker／major；測試失敗；規格問題未解 |
 
-通過後載入 `pre-merge-check`（若需要）或進入合併。
+通過後載入 `pre-merge-check`；完成 merge readiness 後才合併。
 
 ## 反模式
 
