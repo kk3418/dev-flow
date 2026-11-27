@@ -24,7 +24,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 | 2 | 前後端對齊 | `api-alignment` | 有跨端／API／事件契約變更 | 契約、部署順序、相容性、回滾已確認並 sign-off |
 | 3 | 規劃 | `impl-plan` + `plan-review` | 需求 gate 通過 | 實作＋測試計劃完成；`plan-review` 無未解 blocker/major |
 | 4 | 實際開發 | `feature-dev` | 計劃 gate 通過 | 實作、AC 測試、PR 五段完成 |
-| 5 | 測試 | `e2e-verify` | PR 可執行、環境可用 | agent 自動跑 E2E；測試進 repo 且通過；清單與證據進 PR |
+| 5 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 無未解 blocker/major；findings 已 triage |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 每條經獨立查證、主 agent 決定、回覆、修正；threads resolved |
 | 8 | 合併前（可選） | `pre-merge-check` + `code-review`（full） | 準備合併 | 新 reviewer 無新 blocker；合併策略、部署、rollback 已寫 |

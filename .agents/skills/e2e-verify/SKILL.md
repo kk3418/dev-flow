@@ -1,6 +1,6 @@
 ---
 name: e2e-verify
-description: "用 Playwright 自動跑 E2E，將測試案例留在 repo，產出對應 AC 的測試清單與證據。測試階段使用。"
+description: "用 Playwright 在本機自動跑 E2E，將測試案例留在 repo，產出對應 AC 的測試清單與證據。測試階段使用。"
 ---
 
 # E2E Verify
@@ -9,9 +9,11 @@ description: "用 Playwright 自動跑 E2E，將測試案例留在 repo，產出
 
 用真實瀏覽器驗證關鍵使用者旅程，並把測試**留在 repo**，成為可重跑的 regression suite。不是手動點一遍截圖交差。
 
+**程式寫完後，先在**本機**跑一輪完整 E2E，確認全部通過，再把結果記錄到 PR。** 若本機真的無法重現（例如需要外部 sandbox），才改用指定的 staging 環境，並在 PR 註明原因。CI 是選用，不是這個階段的前提。
+
 預設由 agent 自動執行 Playwright suite，不需要使用者手動跑；若主 context 很大或需要平行作業，再開獨立的 E2E subagent（見下方）。
 
-E2E 全部通過後，才進入 `code-review`（full）。這個順序很重要：reviewer 看到的必須是已驗證的 PR，而不是還在修的版本。
+本機 E2E 全部通過後，才進入 `code-review`（full）。這個順序很重要：reviewer 看到的必須是已驗證的 PR，而不是還在修的版本。
 
 ## 前置
 
@@ -96,7 +98,9 @@ test('AC-2: 未驗證 email 不能結帳 @e2e', async ({ page }) => {
 });
 ```
 
-## 步驟 4：執行與留下證據
+## 步驟 4：在本機執行與留下證據
+
+程式寫完後，先在**本機**跑完整 suite；全部通過才進 PR 記錄與 code review。若真的只能在 staging 跑，在 PR 註明原因。不要只依賴 CI，也不要把「CI 還沒跑」當成還沒驗證的藉口。
 
 用 repo 的指令；沒有特別規定時：
 
@@ -113,11 +117,12 @@ npx playwright show-trace <trace-path>
 - `trace: 'retain-on-failure'` 或 `on-first-retry`
 - `screenshot: 'only-on-failure'`
 - `video: 'retain-on-failure'`
-- CI 上傳 HTML report、trace、screenshot 為 artifact
+- 若 CI 有跑 E2E，上傳 HTML report、trace、screenshot 為 artifact
 
 留下：
 
 - 執行指令與環境（local／staging、browser）
+- 執行時的 branch 與 commit SHA
 - 通過／失敗數
 - 失敗的 trace／截圖路徑
 - 對應的 AC
@@ -130,26 +135,29 @@ npx playwright show-trace <trace-path>
 - 真的無法立即修，隔離（`test.fixme` 或 quarantine）並開票，在 PR 註明。
 - 不要把 flaky test 當成通過。
 
-## 步驟 6：CI
+## 步驟 6：PR E2E 清單
 
-- 確認 E2E 在 CI 會跑；若是 required check，確認 branch protection 有設。
-- 若 CI 環境無法跑（例如需要外部付款 sandbox），在 PR 寫清楚手動執行方式與證據，並開票改善。
-- 確保 CI 有上傳 artifact，失敗時可追。
-
-## 步驟 7：PR E2E 清單
-
-把以下表格補進 PR：
+把**本機執行**的結果補進 PR，不要只貼 CI 連結：
 
 ```markdown
 ## E2E 測試清單
 | # | 測試 | 對應 AC | 檔案 | 結果 | 證據 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 註冊成功 | AC-1 | `e2e/auth.spec.ts` | PASS | CI run / trace |
+| 1 | 註冊成功 | AC-1 | `e2e/auth.spec.ts` | PASS | 本機 `npx playwright test` 輸出／trace 路徑 |
 | 2 | 未驗證 email 不能結帳 | AC-2 | `e2e/checkout.spec.ts` | PASS | ... |
 
+執行環境：local（預設）／staging（例外，註明原因）、browser、branch、commit SHA
 未自動化 / 缺口：
 - AC-5 需要實體簡訊，改用 staging 手動驗證，步驟見 ...
 ```
+
+## 步驟 7（選用）：CI
+
+這一步不是強制。repo 已經有 E2E CI，或有明確需求時再做。
+
+- 若已有 CI，確認 E2E 會被執行；若是 required check，確認 branch protection 有設。
+- 若 CI 環境無法跑（例如需要外部付款 sandbox），本機或 staging 的執行證據已經足夠，不一定要為此新增 CI job。
+- 若 CI 有上傳 artifact，確認失敗時可追；沒有也不阻擋這個階段的 gate。
 
 ## 用獨立 E2E agent
 
@@ -168,8 +176,8 @@ npx playwright show-trace <trace-path>
 1. 讀 playwright.config 與既有測試，沿用慣例。
 2. 為適合 E2E 的 AC 寫測試；不適合的說明原因。
 3. 用穩定 selector、web-first assertion、獨立測試資料。
-4. 執行測試，收集失敗證據（trace/screenshot）。
-5. 回報：測試清單、AC 對應、指令、結果、缺口。
+4. 在本機執行測試，收集失敗證據（trace/screenshot）。
+5. 回報：測試清單、AC 對應、本機執行環境、指令、結果、缺口。
 
 限制：
 - 不要修改產品程式碼來讓測試通過；發現產品 bug 要回報。
@@ -183,7 +191,7 @@ npx playwright show-trace <trace-path>
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 計劃中的 E2E 都通過；測試已 commit；PR 清單與證據完整 |
+| `PASS` | 本機 E2E 全部通過（或 staging 例外已註明）；測試已 commit；PR 已記錄指令、環境、結果與證據（CI 非必要） |
 | `PASS WITH RISKS` | 有明確的環境限制或缺口；已記錄手動驗證方式與 ticket |
 | `BLOCKED` | 關鍵 E2E 失敗；測試不穩定且未隔離；測試沒有進 repo |
 
@@ -201,4 +209,7 @@ npx playwright show-trace <trace-path>
 - 為了讓測試過而改產品行為或 skip 測試。
 - 把 flaky test 重跑到過就當成沒問題。
 - E2E 清單只寫「已測試」，沒有對應 AC 與證據。
+- 沒有在本機跑過完整 E2E 就送 code review，只等 CI。
+- PR 只貼 CI 連結，沒有本機執行指令、環境與結果。
+- 把「CI 有沒有跑 E2E」當成這個階段的必要條件；沒有 CI 就卡住，不先留下本機或 staging 的執行證據。
 - E2E 還沒全部跑完就送 code review。

@@ -13,7 +13,7 @@
 | `impl-plan` | 3. 規劃 | 產出實作計劃與測試計劃 |
 | `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求 |
 | `feature-dev` | 4. 實際開發 | 依 spec 實作、依 AC 寫測試、建立 PR |
-| `e2e-verify` | 5. 測試 | 用 Playwright 自動跑 E2E，測試案例留在 repo |
+| `e2e-verify` | 5. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
 | `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證 |
 | `review-response` | 7. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
 | `pre-merge-check` | 8. 合併前（可選） | 衝突 PR／分支、合併順序、部署與回滾、PR 完整性 |
@@ -88,7 +88,7 @@ API 對齊（api-alignment，可跳過，需記錄理由）
 實作 + AC 測試 + PR（feature-dev）
   │ gate
   ▼
-E2E 測試（e2e-verify）
+E2E 測試（e2e-verify：本機跑完並記錄到 PR）
   │ gate
   ▼
 獨立 code review（code-review / full：PR＋E2E 完成後）

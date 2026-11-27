@@ -96,7 +96,7 @@ PR description 要讓沒參與討論的人看得懂；不要只貼 ticket 連結
 
 PR 建立後，這個階段的主要工作就完成了。接著：
 
-1. 載入 `e2e-verify`，把 E2E 測試寫進 repo、跑完、把清單與證據補進 PR。
+1. 載入 `e2e-verify`，把 E2E 測試寫進 repo，在本機跑完，把清單與證據補進 PR。
 2. E2E 全部通過後，載入 `code-review`（full 模式）做獨立 code review。
 3. Code review 的 triage 在 `code-review` skill 的步驟 3；修正後若行為有變，回到 `e2e-verify` 重跑受影響的測試。
 

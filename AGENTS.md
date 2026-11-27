@@ -17,7 +17,7 @@
 | 2 | API 對齊 | `api-alignment` | 契約、部署順序、回滾已 sign-off（可跳過，需記錄） |
 | 3 | 規劃 | `impl-plan` + `plan-review` | 計劃完成；plan-review 無未解 blocker/major |
 | 4 | 實作 | `feature-dev` | 實作、AC 測試、PR 五段完成 |
-| 5 | E2E | `e2e-verify` | Playwright 測試進 repo 且通過；證據進 PR |
+| 5 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | 無未解 blocker/major；findings 已 triage |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | 每條 comment 經獨立查證、主 agent 決定、回覆、resolve |
 | 8 | 合併前（可選） | `pre-merge-check` + `code-review`（full） | 新 reviewer 無新 blocker；合併策略、部署、rollback 已寫 |

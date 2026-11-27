@@ -14,7 +14,7 @@ description: "人工 review 回覆：用獨立 context 的 code-review 查證每
 
 ## 前置
 
-- PR 已建立，E2E 已全部通過。
+- PR 已建立，本機 E2E 已全部通過，結果已記錄在 PR。
 - `code-review`（full）已完成 triage；人工 review 的意見才進入本階段。
 - 若人工 review 先到，先收集意見，不要先回覆；等 code review 完成後再一起處理。
 

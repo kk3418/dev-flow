@@ -126,7 +126,7 @@ git diff --stat origin/<base>...HEAD
 
 ## 步驟 4：合併前檢查清單
 
-- [ ] CI 全綠（required checks）
+- [ ] CI 全綠（required checks；若 repo 有 CI）
 - [ ] 需要的 approvals 都有
 - [ ] branch 是最新的 base，或已確認可以 merge
 - [ ] 沒有 secret、debug code、commented-out code
@@ -182,7 +182,7 @@ git diff --stat origin/<base>...HEAD
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | `code-review` 無新 blocker；合併策略完整；CI 綠；approvals 足夠；rollback 可執行 |
+| `PASS` | `code-review` 無新 blocker；合併策略完整；CI 綠（若 repo 有 CI）；approvals 足夠；rollback 可執行 |
 | `PASS WITH RISKS` | 只剩 minor／已開票；有具名 waiver 與 rollback |
 | `BLOCKED` | 有新 blocker；衝突未解；migration／rollback 不可行；PR 資訊不完整 |
 
