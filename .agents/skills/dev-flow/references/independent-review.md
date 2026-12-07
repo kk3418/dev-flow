@@ -54,7 +54,7 @@
 6. **查證與決策分離**：reviewer 只查證與建議，不決定 fix／won't fix。
 7. **保存原文**：review 輸出原封不動存到 `review-*.md`，不要只留摘要。
 8. **一次一個關注點**：可以開多個 reviewer（正確性、安全、測試），但每個都要獨立 context，不要讓它們互相污染。
-9. **重大修改後換 reviewer**：計劃設計有實質變更、或 code 有大幅改動時，用新的 reviewer；不要讓原 reviewer 確認自己的建議。
+9. **重大修改後換 reviewer**：code review 在 code 有大幅改動時，用新的 reviewer；不要讓原 reviewer 確認自己的建議。`plan-review` 的修改後複審是另一種模式：開**新的** reviewer session、輸入允許包含前一輪 findings 原文與 triage，只查證修復；複審 PASS（含 PASS WITH RISKS）即直接進實作，不再發一輪完整 plan-review（見 `plan-review/SKILL.md`）。
 10. **Memory 衛生**：若 memory／專案文件混有本次需求內容，先排除或改用只含專案知識的摘要。若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容，並在輸出註明是否受到污染。
 
 ## 嚴重度定義
@@ -128,7 +128,7 @@
 - Code review 時給 plan／memory／先前的 triage，讓 reviewer 被作者意圖錨定。
 - 只給作者整理的 diff 摘要，不給原始 diff。
 - 讓 reviewer 修改程式碼，失去獨立性。
-- 修正後沿用同一個 reviewer，讓它確認自己的建議。
+- 修正後沿用同一個 reviewer session，讓它確認自己的建議（複審也要開新 session，用前一輪 findings 原文當輸入）。
 - 把 reviewer 的每個建議當命令，沒有查證。
 - 把 reviewer 的判定當最終決定，沒有區分查證與決策。
 - 只留下「LGTM」，沒有具體檢查。

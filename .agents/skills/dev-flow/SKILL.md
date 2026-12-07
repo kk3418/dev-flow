@@ -22,7 +22,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 | 0 | Initial | `initial` | 收到任務 | Task ID、repo、branch、工具、code review engine 已確認 |
 | 1 | 需求確認 | `requirement-check` | Initial gate 通過 | 無 blocker；spec 與 AC 有編號；矛盾已解或有具名決策 |
 | 2 | 前後端對齊 | `api-alignment` | 有跨端／API／事件契約變更 | 契約、部署順序、相容性、回滾已確認並 sign-off |
-| 3 | 規劃 | `impl-plan` + `plan-review` | 需求 gate 通過 | 實作＋測試計劃完成；`plan-review` 無未解 blocker/major |
+| 3 | 規劃 | `impl-plan` + `plan-review` | 需求 gate 通過 | 實作＋測試計劃完成；`plan-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
 | 4 | 實際開發 | `feature-dev` | 計劃 gate 通過 | 實作、AC 測試、PR 五段完成 |
 | 5 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 無未解 blocker/major；findings 已 triage |
@@ -55,6 +55,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 ├── state.md
 ├── config.md
 ├── requirement.md
+├── requirement-addendum.md（僅在需要補需求時建立；標示新增字句，不改 requirement.md）
 ├── api.md
 ├── plan.md
 ├── review-plan.md
@@ -105,7 +106,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 
 | 發現 | 回到 | 重跑 |
 | --- | --- | --- |
-| 需求缺漏、AC 不可驗收、需求矛盾 | 1 需求確認 | 1 → 2（若契約受影響）→ 3 → 4 → 5 → 6 |
+| 需求缺漏、AC 不可驗收、需求矛盾 | 1 需求確認（**先停下詢問使用者**；確認後只另寫 `requirement-addendum.md` 補充並標示新增字句，不改寫 `requirement.md`） | 1 → 2（若契約受影響）→ 3 → 4 → 5 → 6 |
 | API 契約不相容、欄位語意不清、部署順序錯誤 | 2 API 對齊 | 2 → 3 → 4 → 5 → 6 |
 | 計劃的設計無法滿足 AC、遷移／回滾有缺陷 | 1 或 2（依根因） | 受影響階段 → 3 → 4 → 5 → 6 |
 | 實作時發現計劃不可行 | 3 規劃 | 3（設計有變則先回 1/2）→ 4 → 5 → 6 |
@@ -114,10 +115,10 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 
 回溯後：
 
-1. 更新受影響的工件（requirement / api / plan）。
+1. 更新受影響的工件（api / plan；需求變更以 `requirement-addendum.md` 記錄）。
 2. 在 `state.md` 記錄「為什麼回頭、改了什麼」。
 3. 重跑所有下游 gate。
-4. 計劃有實質變更時，用**新的**獨立 reviewer 重跑 `plan-review`，不要沿用舊 reviewer 的 session。
+4. 計劃有實質變更時，由審查 agent **複審**：確認前一輪 findings 確實修好即 PASS（含 PASS WITH RISKS），**直接進入實作，不再發一輪完整 plan-review**（見 `plan-review` 的複審規則）。PASS WITH RISKS 可由主 agent／規劃 agent 自行判斷是否再跑一輪。
 
 ## 獨立審查規則
 
@@ -139,7 +140,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 - 審查輸出原文保存到 `review-plan.md` / `review-code.md` / `review-human.md` / `review-merge.md`，不要只留摘要。
 - **查證與決策分離**：reviewer 只查證與建議；fix / won't fix / clarify / follow-up 由有 context 的實作者決定。
 - 每一條 finding 都要 triage。Blockers 與 majors 必須修正，或由具名的人 waiver。
-- 修正後若設計或 code 有實質變更，用**新的** reviewer 重跑，不要讓原 reviewer 確認自己的建議。
+- 修正後若設計或 code 有實質變更：code review 用**新的** reviewer 重跑，不要讓原 reviewer 確認自己的建議；`plan-review` 的修改後複審則照 `plan-review` skill 的規則——開新 session、只查證前一輪 findings 是否確實修好，複審 PASS（含 PASS WITH RISKS）即直接進實作，不再發一輪完整 plan-review。
 - 若 harness 自動注入 memory／AGENTS.md，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容；無法隔離時，改用可控制 context 的 runner。
 
 > `plan-review` 不是需求覆蓋率審查。Reviewer 看不到原始 AC；若 reviewer 要求規格，記成「計劃不夠自包含」的 finding，不要把規格傳過去。
@@ -174,7 +175,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 所有階段的 gate 通過，或跳過理由已記錄。
 - PR 五段完整，E2E 測試已進 repo 並通過。
 - **PR 建立且 E2E 通過後，才跑 `code-review` full。**
-- `plan-review` 與 `code-review` 的 blocker/major 已修正或具名 waiver。
+- `plan-review` 依 guideline 判斷通過（複審 PASS／PASS WITH RISKS 即進實作）；`code-review` 的 blocker/major 已修正或具名 waiver。
 - 人工 review 每條都經獨立查證、主 agent／實作 agent 決定、回覆與處理。
 - `pre-merge-check` 完成：合併策略、衝突、部署與回滾已確認；pre-merge code review 若有跑，findings 已 triage；沒跑則已記錄理由。
 - 合併後文件更新、ClickUp 任務關閉、follow-up 已建票。

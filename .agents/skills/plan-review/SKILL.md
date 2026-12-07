@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: "獨立計劃審查：用全新 context 的 subagent，讀計劃、程式碼、專案文件與專案 memory，但不讀需求規格／ClickUp／需求討論；驗證計劃對 codebase 的可行性、一致性、可執行性與風險。規劃階段使用。"
+description: "獨立計劃審查：用全新 context 的 subagent，讀計劃、程式碼、專案文件與專案 memory，但不讀需求規格／ClickUp／需求討論；驗證計劃對 codebase 的可行性、一致性、可執行性與風險。block 依 guideline 由 reviewer 自行判斷；修改後複審 PASS 即直接進實作。規劃階段使用。"
 ---
 
 # Plan Review
@@ -21,6 +21,16 @@ description: "獨立計劃審查：用全新 context 的 subagent，讀計劃、
 - **不是要 reviewer 背書**。它是唯讀的獨立檢查，不是作者說服 reviewer 的場合。
 
 > 嚴重度定義、triage 格式與共用規則見 `../dev-flow/references/independent-review.md`。
+
+## Block 判斷準則
+
+要不要 block 由 reviewer **依以下 guideline 自行判斷**，不是數 blocker／major 的數量，也沒有「全部修正才能過」的硬性規則：
+
+1. **技術明確**：計劃用到的技術要寫清楚——程式語言、框架（全新 repo 必須指定）、API 設計、新增的依賴；若有三方服務，要寫清楚使用方法（至少附上文件）。
+2. **覆蓋完整**：計劃的 AC 與 spec 要覆蓋 requirement 的所有情況。冷讀分工：reviewer 從計劃自身抓「有明顯沒覆蓋到的情況、未定義的邊界與錯誤」；與原始需求逐條對照的覆蓋率查證由 `impl-plan`／主 agent 對 `requirement.md` 執行。
+3. **不回頭改需求**：判斷問題根因在需求本身時，**停下詢問使用者**，不得建議或自行修改 `requirement.md`／原始需求；只能另寫 `requirement-addendum.md` 補充並標示新增的字句。
+4. **修復確認**：複審時要確認前一輪提的修改有確實修好，不是只看「計劃有改」。
+5. **複審通過即結案**：修改後由審查 agent 確認 PASS 即直接進入實作階段，不再發一輪 `plan-review`。PASS WITH RISKS 也算通過，但主 agent／規劃 agent 可自行判斷是否再執行一輪新的 plan-review。
 
 ## 團隊設定
 
@@ -98,6 +108,7 @@ ClickUp、需求討論或作者的推理。你只會看到：
 
 1. 對 codebase 的可行性
    - 計劃引用的檔案、模組、API、資料表、指令是否真實存在？
+   - 技術是否明確：程式語言、框架（全新 repo 必須指定）、API 設計、新增的依賴？使用三方服務時，使用方法是否寫清楚（至少附上文件）？
    - 計劃的假設是否與現有程式碼／架構衝突？
    - 是否忽略既有的 utility、pattern、abstraction、測試 helper？
    - 是否有未列出的相依（服務、queue、scheduler、config、權限）？
@@ -130,6 +141,12 @@ ClickUp、需求討論或作者的推理。你只會看到：
 8. 自包含
    - 沒看過規格的人能否理解計劃？名詞是否定義？假設是否明寫？
 
+9. 覆蓋完整性（冷讀）
+   - 計劃列出的 AC／spec 是否有明顯沒覆蓋到的情況（邊界、錯誤、例外、併發）？
+   - 你沒有原始需求；只標記計劃自身看起來的缺口，最終覆蓋率由規劃者對 requirement 查證。
+
+若你判斷問題的根因在需求本身（AC 缺漏、矛盾、不可驗收），標記為「需回到需求階段，停下詢問使用者」，不要建議直接修改 requirement。
+
 輸出格式：
 
 | # | 嚴重度 | 章節 | 問題 | 證據（檔案:行／文件） | 為什麼重要 | 建議 |
@@ -138,7 +155,9 @@ ClickUp、需求討論或作者的推理。你只會看到：
 嚴重度：blocker / major / minor / nit
 
 只回報有證據的問題；不確定就標成「需要確認」，不要猜。
-最後給結論：PASS / PASS WITH RISKS / BLOCKED
+最後給結論：PASS / PASS WITH RISKS / BLOCKED。
+結論由你依「Block 判斷準則」（見 plan-review skill）自行判斷，不是數 blocker／major 的數量；
+BLOCKED 時寫清楚是哪條準則、為什麼不能進實作。
 不要修改任何檔案、不要 commit。
 ```
 
@@ -167,24 +186,47 @@ ClickUp、需求討論或作者的推理。你只會看到：
 - Reviewer 的建議與規格衝突時，以規格為準，但要在 triage 寫明理由。
 - 不要因為 reviewer 說了就全改；每一條都要對照 AC 與 code 查證。
 
-## 步驟 5：回到前面的階段
+## 步驟 5：修正、複審與回到前面的階段
 
-| 發現 | 回到 |
+### 修正後的複審（不另發完整 plan-review）
+
+Triage 完成、計劃更新後，把以下交給審查 agent 做複審：
+
+```text
+- 前一輪 review 的 findings 原文（review-plan.md）
+- Triage 表（每一條的決定與理由）
+- 修改後的 plan.md（版本：hash/SHA）
+- repo 程式碼、專案文件、專案 memory
+```
+
+規則：
+
+- 複審的任務是**查證前一輪提的修改有確實修好**（準則 4），不是重新全面審查。
+- 複審開**新的 reviewer session**，輸入允許包含前一輪 findings 原文與 triage——這是複審模式的唯一例外，一般審查仍然禁止給先前 review 結論。
+- 複審結論 **PASS 或 PASS WITH RISKS → 直接進入實作（`feature-dev`）**，不要再發一輪完整 plan-review（準則 5）。
+- PASS WITH RISKS 也算通過；主 agent 或規劃 agent 可自行判斷是否再執行一輪新的 plan-review。要再跑就是一輪**全新的完整審查**：開乾淨 context 的新 reviewer，不帶前一輪 findings／triage／作者推理（回到步驟 2–3 的隔離規則）。
+- 複審判斷前輪 findings 沒修好 → 回 `impl-plan` 再修，再複審。
+
+### 什麼時候停下詢問（不能自己回頭改需求）
+
+| 發現 | 動作 |
 | --- | --- |
-| 計劃無法滿足 AC，或 AC 本身矛盾 | `requirement-check` |
+| 問題根因在需求本身（AC 缺漏、矛盾、不可驗收） | **停下詢問使用者**；確認後只另寫 `requirement-addendum.md` 補充並標示新增的字句，不改寫 `requirement.md` |
 | API 契約／欄位／錯誤格式不可行 | `api-alignment` |
 | 計劃對 codebase 的假設錯誤、漏相依、migration 不可行 | 留在 `impl-plan` 更新計劃 |
 | 只是缺步、順序、測試案例 | 留在 `impl-plan` 更新計劃 |
 
-設計有實質變更 → 用**新的 reviewer** 重跑 `plan-review`，不要讓原 reviewer 確認自己的建議。
+**任何情況下都不得直接改寫 `requirement.md` 或原始需求**（準則 3）。
 
 ## 步驟 6：Gate
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 無 blocker／major；計劃與 codebase 的假設一致；每個 AC 有測試；風險與回滾可接受 |
-| `PASS WITH RISKS` | 只剩 minor；每項有負責人與期限 |
-| `BLOCKED` | 有設計缺陷、錯誤假設、不可行步驟、AC 無法對應 |
+| `PASS` | reviewer 依 Block 判斷準則逐條檢查後，判斷計劃可以進入實作 |
+| `PASS WITH RISKS` | reviewer 判斷可以進入實作，但有需要留意的風險；記錄風險與處理方式。也算通過；主 agent／規劃 agent 可自行判斷是否再跑一輪 plan-review |
+| `BLOCKED` | reviewer 自行判斷不能進入實作（技術不可行、關鍵資訊缺失、根因在需求且未經使用者確認、前輪 findings 未確實修好等），並寫明是哪條準則 |
+
+Block 與否看準則判斷，不看「blocker／major 的數量」。
 
 ## 輸出
 
@@ -195,8 +237,11 @@ ClickUp、需求討論或作者的推理。你只會看到：
 
 - 把 `requirement.md`／ClickUp／需求討論傳給 reviewer。
 - 只給計劃、不給 code，讓 reviewer 無法驗證可行性。
-- 把作者推理或先前的 review 結論放進 prompt。
+- 把作者推理或先前的 review 結論放進 prompt（複審模式的 findings 原文除外）。
 - Reviewer 說要改就全改，沒有對照 AC 與 code 查證。
-- 修正後沿用同一個 reviewer。
 - 把「reviewer 要求規格」當成要補規格，而不是計劃不夠自包含。
 - 讓 reviewer 修改檔案。
+- 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者、另寫 addendum。
+- 複審 PASS（含 PASS WITH RISKS）後又發一輪完整 plan-review，而不是直接進實作。
+- 複審時只看「計劃有改」，沒有逐條確認前一輪 findings 確實修好。
+- 用 blocker／major 的數量機械式決定 block，而不是依準則判斷。

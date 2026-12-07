@@ -1,6 +1,6 @@
 ---
 name: impl-plan
-description: "依規格與驗收條件產出實作計劃與測試計劃；載入 plan-review 做獨立計劃審查（不讀需求，但讀 code／專案文件／memory），triage 後必要時回到需求／API 階段並重跑。規劃階段使用。"
+description: "依規格與驗收條件產出實作計劃與測試計劃；載入 plan-review 做獨立計劃審查（不讀需求，但讀 code／專案文件／memory），triage 修正後經複審確認即直接進實作；需要改需求時停下詢問使用者。規劃階段使用。"
 ---
 
 # Implementation Plan
@@ -41,6 +41,7 @@ description: "依規格與驗收條件產出實作計劃與測試計劃；載入
 
 - **Context**：用 3–5 句說明問題、目標、使用者，以及這個計劃的邊界。
 - **Approach**：整體做法，為什麼選這個做法。
+- **技術選擇**：程式語言、框架（全新 repo 必須指定）、API 設計、新增的依賴；使用三方服務時寫清楚使用方法（至少附上文件）。
 - **Alternatives**：考慮過但沒選的做法，以及原因（避免 reviewer 重複建議）。
 - **Changes**：按區域／檔案列出變更，對應 AC。
 - **Data／API／Migration**：schema、migration、backfill、契約變更。
@@ -160,23 +161,28 @@ description: "依規格與驗收條件產出實作計劃與測試計劃；載入
 - **Clarify**：需要需求方／API 擁有者決定，開問題。
 - **Follow-up**：不在這個任務範圍，開票並記錄。
 
-### 什麼時候回到前面的階段
+### 什麼時候停下詢問、什麼時候留在本階段
 
-| 發現 | 回到 |
+| 發現 | 動作 |
 | --- | --- |
-| 計劃無法滿足某個 AC，或 AC 本身矛盾 | `requirement-check` |
+| 計劃無法滿足某個 AC，或 AC 本身矛盾 | **停下詢問使用者**；確認後只另寫 `requirement-addendum.md` 補充並標示新增的字句，不改寫 `requirement.md` |
 | API 契約／欄位／錯誤格式不可行 | `api-alignment` |
-| 兩者都有 | 先需求，再 API |
+| 兩者都有 | 先需求（停下詢問），再 API |
 | 計劃對 codebase 的假設錯誤、漏相依、migration 不可行 | 留在本階段更新計劃 |
 | 只是計劃缺步、順序錯、測試漏寫 | 留在本階段更新計劃 |
 
-回到前面的階段後，更新工件，再重跑本 skill 的步驟 2–4。**設計有實質變更時，用新的 reviewer 重跑 `plan-review`**，不要讓同一個 reviewer 看自己的建議有沒有被採納。
+**任何情況下都不得直接改寫 `requirement.md` 或原始需求**；需要改就停下詢問使用者，並以 addendum 記錄新增字句。
 
-## 步驟 6：重跑與 gate
+## 步驟 6：複審與 gate
 
-循環直到：
+計劃更新後，由審查 agent 複審：只查證前一輪 findings 是否確實修好（輸入允許包含前一輪 findings 原文與 triage，見 `plan-review` 的複審規則）。
 
-- 沒有未解的 blocker/major。
+- 複審 **PASS 或 PASS WITH RISKS → 直接進入實作（`feature-dev`）**，不再發一輪完整 plan-review。
+- PASS WITH RISKS 也算通過；主 agent 或規劃 agent 可自行判斷是否再執行一輪新的 plan-review（要跑就是一輪全新的完整審查：開乾淨 context 的新 reviewer，不帶前一輪 findings／triage）。
+- 複審判斷沒修好 → 回步驟 5 再修，再複審。
+
+進入實作前確認：
+
 - 每個 AC 都在測試計劃裡有對應。
 - 風險都有緩解方式與負責人。
 - PR slicing 可獨立 review／部署。
@@ -192,9 +198,9 @@ description: "依規格與驗收條件產出實作計劃與測試計劃；載入
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 無 blocker/major；`plan-review` 無未解 blocker/major；AC matrix 完整；風險與回滾可接受 |
-| `PASS WITH RISKS` | 只剩 minor；每項有負責人與期限 |
-| `BLOCKED` | 有設計缺陷未解；AC 無法對應；關鍵決策未定 |
+| `PASS` | plan-review 依 guideline 判斷可進實作；AC matrix 完整；風險與回滾可接受 |
+| `PASS WITH RISKS` | plan-review 判斷可進實作但有風險；記錄風險與處理方式。也算通過；可自行判斷是否再跑一輪 plan-review |
+| `BLOCKED` | plan-review 判斷不能進實作；或關鍵決策未定且需使用者／需求方確認 |
 
 ## 反模式
 
@@ -203,7 +209,8 @@ description: "依規格與驗收條件產出實作計劃與測試計劃；載入
 - 計劃審查時把規格或需求討論傳給 reviewer，失去需求冷讀效果。
 - 只給計劃、不給 code，讓 reviewer 無法驗證對 codebase 的假設。
 - Reviewer 說要改就全改，沒有對照 AC 查證。
-- 發現設計缺陷卻只在計劃裡補丁，沒有回頭改規格／契約。
-- 修正後沿用同一個 reviewer，讓它確認自己的建議。
+- 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者並以 addendum 記錄新增字句。
+- 複審 PASS（含 PASS WITH RISKS）後又發一輪完整 plan-review，而不是直接進實作。
+- 複審時只看「計劃有改」，沒有逐條確認前一輪 findings 確實修好。
 - 測試計劃只有「寫 unit test」，沒有對應 AC 與案例。
 - 計劃沒有 PR slicing，最後變成一個巨大 PR。

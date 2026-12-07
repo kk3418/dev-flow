@@ -15,7 +15,7 @@
 | 0 | Initial | `initial` | Task ID、repo、branch、工具、code review engine 已確認 |
 | 1 | 需求確認 | `requirement-check` | spec／AC 明確、可驗收、無矛盾 |
 | 2 | API 對齊 | `api-alignment` | 契約、部署順序、回滾已 sign-off（可跳過，需記錄） |
-| 3 | 規劃 | `impl-plan` + `plan-review` | 計劃完成；plan-review 無未解 blocker/major |
+| 3 | 規劃 | `impl-plan` + `plan-review` | 計劃完成；plan-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
 | 4 | 實作 | `feature-dev` | 實作、AC 測試、PR 五段完成 |
 | 5 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
 | 6 | Code review | `code-review`（full） | 無未解 blocker/major；findings 已 triage |
@@ -37,7 +37,7 @@
 - Reviewer 唯讀，不修改 code、不 commit。
 - Reviewer 只查證與建議；fix／won't fix 由有 context 的實作者決定。
 - 原文存到 `.dev-flow/<TASK-ID>/review-*.md`，不要只留摘要。
-- 修正後若設計或 code 有實質變更，用新的 reviewer 重跑。
+- 修正後若設計或 code 有實質變更：code review 用新的 reviewer 重跑；plan-review 則由審查 agent 複審（新 session、查證前一輪 findings 確實修好），PASS／PASS WITH RISKS 即直接進實作，不再發一輪完整 plan-review。
 
 ## 產出物
 
@@ -46,6 +46,7 @@
 ├── state.md
 ├── config.md
 ├── requirement.md
+├── requirement-addendum.md（需要補需求時另寫，標示新增字句，不改 requirement.md）
 ├── api.md
 ├── plan.md
 ├── review-plan.md

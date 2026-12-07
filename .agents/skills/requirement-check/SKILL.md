@@ -198,7 +198,7 @@ AC 要涵蓋：
 
 - Gate 通過後，載入 `api-alignment`（若有跨端／API 變更）或 `impl-plan`。
 - 把 `requirement.md` 路徑、AC 編號、Open Questions 狀態交給下一個階段。
-- 若之後發現需求缺陷，回到這個 skill 更新 brief，再重跑下游 gate。
+- 若之後發現需求缺陷，回到這個 skill。**不得直接改寫 `requirement.md` 原文**：先停下向使用者確認，確認後以 `requirement-addendum.md` 補充並標示新增的字句；下游階段以 `requirement.md` + addendum 為準，再重跑下游 gate。
 
 ## 反模式
 
