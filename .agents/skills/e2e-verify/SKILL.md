@@ -18,7 +18,7 @@ description: "用 Playwright 在本機自動跑 E2E，將測試案例留在 repo
 ## 前置
 
 - `feature-dev` 的 gate 已通過，PR 可執行。
-- 有 `requirement.md` 的 AC 清單與 `plan.md` 的測試計劃。
+- 有 `requirement.md` 的 AC 清單（含 addendum）。
 - 知道怎麼啟動 app、測試環境、測試資料、登入方式。
 - repo 已有 Playwright 設定；若沒有，先提出最小設定並取得同意。
 

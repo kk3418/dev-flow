@@ -56,7 +56,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 
 ### 不要給
 
-- `plan.md`、memory、作者先前的回覆、triage 結論
+- `preview.md`、memory、作者先前的回覆、triage 結論
 - 你希望 reviewer 同意或反對的暗示
 
 ### Reviewer 輸出

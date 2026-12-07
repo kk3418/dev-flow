@@ -1,6 +1,6 @@
 # Dev Flow Skills
 
-一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求 → 對齊 → 規劃 → 實作 → E2E → code review → 人工 review → 合併 → 文件」變成一條有 gate、有產出、可重跑的流程。
+一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求確認與審查 → 技術確認 → 實作 → E2E → code review → 人工 review → 合併 → 文件」變成一條有 gate、有產出、可重跑的流程。
 
 ## 包含的 skills
 
@@ -8,16 +8,15 @@
 | --- | --- | --- |
 | `initial` | 0. Initial | 確認任務資訊、解析工具與預設 code review engine、建立 `config.md` |
 | `dev-flow` | 總控 | 流程狀態機、gate 規則、回溯、審查隔離與 PR 規範 |
-| `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾 |
-| `api-alignment` | 2. 前後端對齊 | 對齊 API 契約、部署順序、相容性與回滾 |
-| `impl-plan` | 3. 規劃 | 產出實作計劃與測試計劃 |
-| `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求；block 依 guideline 自行判斷，修正後複審 PASS 即直接進實作 |
-| `feature-dev` | 4. 實際開發 | 依 spec 實作、依 AC 寫測試、建立 PR |
-| `e2e-verify` | 5. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
-| `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS |
-| `review-response` | 7. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
-| `pre-merge-check` | 8. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；pre-merge code review 選用 |
-| `post-merge-docs` | 9. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
+| `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾，產出 Requirement Brief |
+| `requirement-review` | 1. 需求審查 | 獨立 reviewer 讀 requirement＋code＋專案文件＋memory，但不讀 ClickUp 原文與需求討論；block 依 guideline 自行判斷，修正後複審 PASS 即直接進技術確認 |
+| `implement-preview` | 2. 技術確認 | 依 requirement 做技術評估與可行性查證；能本地跑就在本地用 mock data 查證；兩輪 subagent 交互確認即 PASS |
+| `feature-dev` | 3. 實際開發 | 依 spec 與技術評估實作、依 AC 寫測試、建立 PR（含 API 契約與部署順序） |
+| `e2e-verify` | 4. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
+| `code-review` | 5/7. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS |
+| `review-response` | 6. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
+| `pre-merge-check` | 7. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；pre-merge code review 選用 |
+| `post-merge-docs` | 8. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
 
 ## 使用方式
 
@@ -41,8 +40,8 @@
 
 ```text
 @requirement-check 檢查 <ClickUp URL>
-@impl-plan 為 <TASK-ID> 寫計劃
-@plan-review 審查 <TASK-ID> 的計劃
+@requirement-review 審查 <TASK-ID> 的需求
+@implement-preview 為 <TASK-ID> 做技術確認
 @e2e-verify 跑 <TASK-ID> 的 E2E
 @code-review 用 full 模式看 <PR>
 @review-response 處理 <PR> 的人工 review
@@ -74,24 +73,21 @@ Initial（initial：任務資訊、工具、code review engine）
   │ gate
   ▼
 需求確認（requirement-check）
-  │ gate
-  ▼
-API 對齊（api-alignment，可跳過，需記錄理由）
-  │ gate
-  ▼
-規劃（impl-plan）
   │
   ▼
-獨立計劃審查（plan-review：需求冷讀、程式碼熱讀；block 依 guideline 自行判斷）
+獨立需求審查（requirement-review：討論冷讀、程式碼熱讀；block 依 guideline 自行判斷）
   │ gate（PASS／PASS WITH RISKS 即通過）
   ▼
-實作 + AC 測試 + PR（feature-dev）
+技術確認（implement-preview：技術評估＋可行性查證，能本地跑就本地 mock data；兩輪 subagent 交互確認即 PASS；可跳過，需記錄理由）
+  │ gate
+  ▼
+實作 + AC 測試 + PR（feature-dev：PR 含 API 契約與部署順序）
   │ gate
   ▼
 E2E 測試（e2e-verify：本機跑完並記錄到 PR）
   │ gate
   ▼
-獨立 code review（code-review / full：PR＋E2E 完成後，階段 6 必要）
+獨立 code review（code-review / full：PR＋E2E 完成後，階段 5 必要）
   │ gate
   ▼
 他人 review（review-response）
@@ -114,20 +110,20 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 
 **Code review 的觸發時機**：PR 建立且 E2E 全部跑完後，才載入 `code-review`。不要在 PR 未建立或 E2E 未完成時做獨立 code review。
 
-任何階段發現規格或設計缺陷，都回到最早受影響的階段重跑，不在地端硬補。計劃階段的修正走複審：審查 agent 查證前一輪 findings 確實修好即直接進實作，不重跑一輪完整 plan-review。需要改需求時不得直接改寫 `requirement.md`——先停下詢問使用者，確認後另寫 `requirement-addendum.md` 並標示新增字句。
+任何階段發現規格或技術問題，都回到最早受影響的階段重跑，不在地端硬補。需求階段的修正走複審：審查 agent 查證前一輪 findings 確實修好即直接進技術確認，不重跑一輪完整 requirement-review。需要改需求時不得直接改寫 `requirement.md`——先停下詢問使用者，確認後另寫 `requirement-addendum.md` 並標示新增字句。
 
 ## 審查隔離矩陣
 
 | 審查 | 可以讀 | 不要讀 |
 | --- | --- | --- |
-| `plan-review` | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review（複審模式例外：可帶前一輪 findings 原文與 triage，只查證修復） |
-| `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
-| `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
+| `requirement-review` | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、requirement-check 的推理與取捨、先前 review（複審模式例外：可帶前一輪 findings 原文與 triage，只查證修復） |
+| `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
+| `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
 三個原則：
 
-1. **需求冷讀**：計劃 reviewer 不看需求，計劃必須自包含。
-2. **程式碼熱讀**：計劃 reviewer 可以讀 code，驗證計劃的假設是否成立。
+1. **討論冷讀**：requirement reviewer 不看 ClickUp 原文與需求討論，只看整理後的 Requirement Brief，獨立判斷品質。
+2. **程式碼熱讀**：reviewer 可以讀 code，驗證需求描述與現狀一致、技術評估的假設是否成立。
 3. **查證與決策分離**：reviewer 只給證據與判定；fix／won't fix 由有 context 的實作者決定。
 
 ### 預設 code review skill
@@ -142,10 +138,12 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 
 ## 設計原則
 
-- **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有計劃、測試、PR 都對應 AC 編號。需求本身不可回頭改寫，補充一律走 `requirement-addendum.md`。
-- **判斷分兩層**：結果判斷依各階段的準則（block 由負責 agent 依 guideline 判斷，不是數 blocker／major）；流程治理維持硬規則——逐條確認、承認要修就修完、修正後複查、waiver 具名、sign-off gate 不可自宣、跳過需記錄。事實性階段（initial、E2E、合併前、合併後）的條件是可驗證的事實。
-- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。修正後走複查模式：新 session 只查證前輪 findings 修好且無新問題，確認即結案。
+- **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有測試、PR 都對應 AC 編號。需求本身不可回頭改寫，補充一律走 `requirement-addendum.md`。
+- **判斷分兩層**：結果判斷依各階段的準則（block 由負責 agent 依 guideline 判斷，不是數 blocker／major）；流程治理維持硬規則——逐條確認、承認要修就修完、修正後複查、waiver 具名、跳過需記錄。事實性階段（initial、E2E、合併前、合併後）的條件是可驗證的事實。
+- **獨立審查**：需求審查與 code review 都使用全新 context 的 agent；requirement-review **不看 ClickUp 原文與需求討論**，但可以讀 requirement、code／文件／memory。修正後走複查模式：新 session 只查證前輪 findings 修好且無新問題，確認即結案。
+- **先查證再實作**：`implement-preview` 的兩輪交互確認把技術假設在本地用 mock data 查證完，實作不靠猜。
 - **Code review 在 PR＋E2E 後**：reviewer 看的是已建立、已驗證的 PR，不是還在修的版本。
+- **API 契約與部署順序寫進 PR**：由實作 agent 發 PR 時寫進「行為變動」與「合併策略」段，不是獨立階段的 sign-off。
 - **查證與決策分離**：reviewer 不替實作者決定要不要修；實作者要逐項查證後決定修正、保留、開票；需要改規格時停下詢問使用者，以 addendum 記錄。
 - **證據優先**：測試指令、輸出、trace、截圖、commit SHA 都要留下。
 - **小 PR、可回滾**：大 PR 逐 commit 說明；跨端變更要寫部署順序與回滾。
@@ -160,10 +158,9 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 ├── config.md         # 工具、code review engine、memory 來源
 ├── requirement.md    # Requirement Brief + AC
 ├── requirement-addendum.md  # 需求補充（標示新增字句；不改 requirement.md）
-├── api.md            # API 契約與部署順序
-├── plan.md           # 實作計劃 + 測試計劃
-├── review-plan.md    # 計劃審查原文 + triage
-├── review-code.md    # 階段 6 code review 原文 + triage
+├── preview.md        # 技術評估 + 假設查證紀錄
+├── review-requirement.md  # 需求審查原文 + triage
+├── review-code.md    # 階段 5 code review 原文 + triage
 ├── e2e.md            # E2E 清單與證據
 ├── review-human.md   # 人工 comment 查證 + 主 agent triage + 回覆
 └── review-merge.md   # 合併前 code review 原文 + triage
@@ -185,9 +182,8 @@ README.md
 │       ├── independent-review.md
 │       └── pr-template.md
 ├── requirement-check/SKILL.md
-├── api-alignment/SKILL.md
-├── impl-plan/SKILL.md
-├── plan-review/SKILL.md
+├── requirement-review/SKILL.md
+├── implement-preview/SKILL.md
 ├── feature-dev/SKILL.md
 ├── e2e-verify/SKILL.md
 ├── code-review/SKILL.md
@@ -200,8 +196,8 @@ README.md
 ## 可自訂的地方
 
 - **預設 code review skill**：在 `.dev-flow/<TASK-ID>/config.md` 指定 `code_review.engine`，或讓 `initial` 自動解析。
-- **計劃審查的 memory 來源**：在 `config.md` 指定哪些檔案／MCP 算專案 memory；記得排除本次需求內容。
+- **需求審查的 memory 來源**：在 `config.md` 指定哪些檔案／MCP 算專案 memory；記得排除需求討論過程與作者推理。
 - **嚴重度定義**：blocker / major / minor / nit 的門檻，依團隊調整。
 - **工件位置**：改用 PR comment、ClickUp 或 `docs/`，只要每個階段都能拿到。
-- **跳過條件**：例如純內部重構可跳過 `api-alignment`，但要在 `state.md` 記錄理由。
+- **跳過條件**：例如純內部重構可跳過 `implement-preview`，但要在 `state.md` 記錄理由。
 - **工具**：ClickUp MCP、GitHub CLI、Playwright 都可替換；skill 會先找環境中可用的工具，找不到才請使用者提供資料。

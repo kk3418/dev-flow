@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "獨立 code review：用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀實作計劃、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋E2E 後、review-response、pre-merge-check 使用。"
+description: "獨立 code review：用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋E2E 後、review-response、pre-merge-check 使用。"
 ---
 
 # Code Review
@@ -20,11 +20,11 @@ description: "獨立 code review：用全新 context 的 subagent，只讀 PR／
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋E2E 完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審（必要） |
+| PR＋E2E 完成後（dev-flow 階段 5） | full | PR 建立後的獨立自審（必要） |
 | `review-response` | comments | 查證人工 review 的每一條意見 |
 | `pre-merge-check` | full | 合併前用新的 reviewer 再看一次（選用，由使用者決定） |
 
-**觸發時機**：full 模式只在 PR 已建立、E2E 全部跑完後執行。階段 6 的 full review 是必要；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定，沒跑時要記錄理由。
+**觸發時機**：full 模式只在 PR 已建立、E2E 全部跑完後執行。階段 5 的 full review 是必要；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定，沒跑時要記錄理由。
 
 > 嚴重度定義、triage 格式與共用規則見 `../dev-flow/references/independent-review.md`。
 
@@ -49,13 +49,13 @@ description: "獨立 code review：用全新 context 的 subagent，只讀 PR／
 
 ### 絕對不要讀
 
-- 實作計劃：`plan.md`、`.dev-flow/<TASK-ID>/` 裡的 planning artifacts
+- 實作的技術推理與取捨：`preview.md`、`.dev-flow/<TASK-ID>/` 裡的其他工作工件
 - memory：session 摘要、長期記憶、先前的 review 結論、triage 紀錄、作者筆記
 - 作者在 conversation 裡的推理、取捨、辯解
 - full 模式：先前的 review findings、triage、實作者的自我評估
 - comments 模式：實作者對該 comment 的先前回覆或 triage（避免 anchoring）
 
-> 若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容，並在輸出註明是否受到污染。無法隔離時，改用可控制 context 的 runner。
+> 若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、技術評估、作者推理有關的內容，並在輸出註明是否受到污染。無法隔離時，改用可控制 context 的 runner。
 
 ## 模式 1：Full Review
 
@@ -103,7 +103,7 @@ Packet：
 - repo 程式碼（唯讀）
 - 測試與 CI 證據
 
-你不會看到實作計劃、memory、PR 以外的作者推理、先前的 review 結論或 triage。
+你不會看到 `preview.md`（技術評估）、memory、PR 以外的作者推理、先前的 review 結論或 triage。
 請不要要求這些資料；若 PR 的資訊不足，視為 PR 的缺陷。
 
 請逐項檢查：
@@ -139,7 +139,7 @@ Packet：
 
 - 每條 comment 的 ID、作者、檔案:行、原文、類型（inline／summary／general）。
 - PR diff、需求卡、PR 文件、測試證據。
-- **不要**放實作計劃、memory、作者先前的回覆、triage 結論。
+- **不要**放 `preview.md`（技術評估）、memory、作者先前的回覆、triage 結論。
 
 ### Reviewer prompt
 
@@ -153,7 +153,7 @@ Packet：
 - repo 程式碼（唯讀）
 - 測試與 CI 證據
 
-你不會看到實作計劃、memory、PR 以外的作者推理、作者先前的回覆或 triage。
+你不會看到 `preview.md`（技術評估）、memory、PR 以外的作者推理、作者先前的回覆或 triage。
 不要要求這些資料；若資訊不足，標成「需要更多資訊」。
 
 對每一條 comment：

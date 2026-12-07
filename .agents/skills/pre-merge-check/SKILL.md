@@ -8,7 +8,7 @@ description: "合併前必要：檢查衝突 PR／分支、合併順序、部署
 ## 必要與選用
 
 - **必要**：merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。每個 PR 合併前都要做；小且低風險的變更可以做輕量版，但不能完全跳過。
-- **選用**：新一輪 code review（pre-merge review）。由使用者決定要不要跑；沒跑不會讓 gate 失敗，但要記錄理由，並以階段 6 的 code review 為準。
+- **選用**：新一輪 code review（pre-merge review）。由使用者決定要不要跑；沒跑不會讓 gate 失敗，但要記錄理由，並以階段 5 的 code review 為準。
 
 建議跑 pre-merge code review 的情況：
 
@@ -17,7 +17,7 @@ description: "合併前必要：檢查衝突 PR／分支、合併順序、部署
 - auth、payment、權限、個資相關
 - 公開 API 或 mobile／外部 client
 - diff 較大（約 400 行以上）或 commit 很多
-- 距離階段 6 code review 已經有一段時間
+- 距離階段 5 code review 已經有一段時間
 - 使用者要求「合併前再看一次」
 
 ## 職責邊界
@@ -36,11 +36,11 @@ description: "合併前必要：檢查衝突 PR／分支、合併順序、部署
 
 這一步由使用者決定是否執行；沒跑不會讓 gate 失敗，但要記錄理由。
 
-階段 6 已經跑過一次 code review；若決定再跑，用**全新的 reviewer** 再看一次，特別是 E2E 後到現在的新改動、以及整合風險。
+階段 5 已經跑過一次 code review；若決定再跑，用**全新的 reviewer** 再看一次，特別是 E2E 後到現在的新改動、以及整合風險。
 
-- 用**新的 reviewer**，不要沿用階段 6 或 `review-response` 的 session。
+- 用**新的 reviewer**，不要沿用階段 5 或 `review-response` 的 session。
 - 提供：完整 diff（base...head）、PR description、需求卡、PR 附帶文件、測試證據、CI。
-- 不要提供：`plan.md`、memory、PR 以外的作者辯解、先前的 review findings／triage。
+- 不要提供：`preview.md`、memory、PR 以外的作者辯解、先前的 review findings／triage。
 - 特別要求 reviewer 看：
   - 上次 review 後的新改動（用 commit 範圍說明，不要給舊結論）
   - 整合風險（與其他 PR／分支／服務的互動）
@@ -140,7 +140,7 @@ git diff --stat origin/<base>...HEAD
 - [ ] 衝突 PR／分支與解法已寫
 - [ ] 合併後的驗證步驟已寫
 - [ ] Rollback 計畫已寫
-- [ ] 若有跑 pre-merge code review，blocker／major 已修正或具名 waiver；若沒跑，已記錄理由，且階段 6 code review 已完成
+- [ ] 若有跑 pre-merge code review，findings 已 triage：承認要修的已修完並經複查確認，不修的有具名 waiver；若沒跑，已記錄理由，且階段 5 code review 已完成
 
 ## 輸出模板
 
@@ -194,7 +194,7 @@ git diff --stat origin/<base>...HEAD
 - 在這裡重做逐行 code review，沒有用 `code-review`。
 - 把 pre-merge code review 當成 merge readiness 的必要條件；使用者沒要求也自動跑。
 - 沒跑 pre-merge code review，也沒有在 `state.md`／PR 記錄理由。
-- 把整個 `pre-merge-check` 跳過，只憑階段 6 的 review 就合併。
+- 把整個 `pre-merge-check` 跳過，只憑階段 5 的 review 就合併。
 - 沿用同一個 reviewer，讓它確認自己的建議。
 - 只 review 增量，沒有看整體 diff 與整合風險。
 - 合併前才發現 migration 編號衝突。

@@ -1,45 +1,45 @@
 ---
 name: feature-dev
-description: "依計劃實作、按驗收條件寫測試、建立／更新 PR；PR 與 E2E 完成後由 code-review 做獨立審查。實作階段使用。"
+description: "依 requirement 與技術評估實作、按驗收條件寫測試、建立／更新 PR（含 API 契約與部署順序）；PR 與 E2E 完成後由 code-review 做獨立審查。實作階段使用。"
 ---
 
 # Feature Development
 
 ## 目標
 
-把計劃變成可合併的程式碼與 PR。重點不是「有寫測試」，而是**每個 AC 都有對應的驗證**。獨立 code review 不在這個階段跑；PR 建立且 E2E 完成後，才載入 `code-review`。
+把 requirement（+ preview 的技術選擇）變成可合併的程式碼與 PR。重點不是「有寫測試」，而是**每個 AC 都有對應的驗證**。獨立 code review 不在這個階段跑；PR 建立且 E2E 完成後，才載入 `code-review`。
 
 ## 前置
 
-- `impl-plan` 的 gate 已通過。
-- 有 `requirement.md`（R／AC）與 `plan.md`（含測試計劃）。
+- `implement-preview` 的 gate 已通過（或已記錄跳過理由）。
+- 有 `requirement.md`（R／AC，含 addendum）與 `preview.md`（技術選擇、假設結案清單、風險）。
 - 知道 base branch、PR 大小、feature flag 策略。
 
 ## 步驟 1：實作
 
 ### 規則
 
-- 照 spec 與計劃做；不要順手加需求或大重構。
+- 照 spec 與 `preview.md` 的技術選擇做；不要順手加需求或大重構。
 - 每個 commit 聚焦一件事，message 寫清楚「為什麼」而不只是「改了什麼」。
 - 較大的 PR 要能逐 commit 說明；如果做不到，考慮拆 PR。
 - 需要 feature flag 的行為，預設關閉，並寫清楚開啟條件。
 - 錯誤處理、logging、metrics 依 repo 慣例補上。
 - 不要 commit secret、debug code、commented-out code、無 ticket 的 TODO。
-- 保持向後相容；破壞性變更要照 `api-alignment` 的部署順序。
+- 保持向後相容；破壞性變更在 PR 的「行為變動」與「合併策略」段寫清部署順序與回滾。
 
-### 實作與計劃不一致時
+### 實作與評估不一致時
 
 停下來判斷：
 
-- 只是檔案／步驟不同 → 更新 `plan.md`，繼續。
-- 設計需要改變 → 回到 `impl-plan`，必要時回 `requirement-check`／`api-alignment`，重跑 gate。
-- 發現 spec 有問題 → 回到需求階段，不要自己發明行為。
+- 只是檔案／步驟與 `preview.md` 不同 → 更新 `preview.md`（複查模式），繼續。
+- 技術選擇需要改變 → 回到 `implement-preview` 重跑受影響的評估。
+- 發現 spec 有問題 → 回到需求階段（停下詢問使用者，走 addendum），不要自己發明行為。
 
 不要用「先這樣，之後再補」把設計問題藏起來；要嘛現在解，要嘛開票並記錄。
 
 ## 步驟 2：依 AC 寫測試
 
-- 每個 AC 至少一個自動化測試（unit／integration，或計畫中指定由 E2E 覆蓋）；E2E 在 `e2e-verify` 階段補。
+- 每個 AC 至少一個自動化測試（unit／integration）；E2E 在 `e2e-verify` 階段補。
 - 測試名稱帶 AC 編號，例如 `AC-3: rejects checkout when email is unverified`。
 - 測行為，不要測實作細節；不要為了讓 mock 過而寫沒有意義的 assertion。
 - 補 negative case、邊界、錯誤轉換、權限。
@@ -47,7 +47,7 @@ description: "依計劃實作、按驗收條件寫測試、建立／更新 PR；
 - 用 repo 既有的 fixture／factory／helper，不要自己發明一套。
 - 跑 repo 的 lint、typecheck、unit、integration；把指令與結果留下。
 
-若某個 AC 不適合自動化，在測試計劃與 PR 寫清楚原因與手動驗證步驟。
+若某個 AC 不適合自動化，在 PR 寫清楚原因與手動驗證步驟。
 
 ## 步驟 3：自檢
 

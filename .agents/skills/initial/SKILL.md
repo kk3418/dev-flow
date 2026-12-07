@@ -7,7 +7,7 @@ description: "Dev Flow 初始化：在任務開始前確認 Task ID／repo／bra
 
 ## 這個 skill 在做什麼
 
-每次開始一個新的 dev-flow 任務，先跑這個 skill。它只做 bootstrap，不做需求分析、不寫計劃、不改 code。
+每次開始一個新的 dev-flow 任務，先跑這個 skill。它只做 bootstrap，不做需求分析、不做技術評估、不改 code。
 
 產出：
 
@@ -71,20 +71,20 @@ code_review:
 
 ## 步驟 4：確認 memory 來源
 
-`plan-review` 可以讀專案 memory，但**不能**讀本次需求內容。確認：
+`requirement-review` 可以讀專案 memory，但**不能**讀本次需求的討論過程與作者推理。確認：
 
 - 哪些檔案／MCP 算專案 memory（例如 `AGENTS.md`、`docs/adr/`、memory MCP）。
-- 其中是否混有本次任務的 spec、AC、需求討論、作者推理。
+- 其中是否混有本次任務的需求討論紀錄、ClickUp 原文摘錄、作者推理。
 - 若有，先排除那些條目，或建立一份只含專案知識的摘要。
 
 把結果寫進 `config.md`：
 
 ```yaml
-plan_review:
+requirement_review:
   memory_sources:
     - <path / MCP>
   excluded:
-    - <本次需求相關內容>
+    - <需求討論／作者推理相關內容>
 ```
 
 ## 步驟 5：建立工作區
@@ -102,7 +102,7 @@ plan_review:
 - 協作者／部署單位
 - 工具可用性
 - code review engine
-- memory 來源（plan-review 用）
+- memory 來源（requirement-review 用）
 - 測試指令
 - 產出位置
 
@@ -131,8 +131,8 @@ Code review engine: <skill-id | builtin>
 
 ## 反模式
 
-- 還沒確認 repo／branch 就開始寫計劃。
+- 還沒確認 repo／branch 就開始做技術評估。
 - 假裝某個 MCP／CLI 可用，實際沒裝。
 - 把 dev-flow 的 `code-review` wrapper 當成團隊預設 review 引擎。
-- 把本次需求內容放進 plan-review 的 memory 來源。
+- 把本次需求的討論過程／作者推理放進 requirement-review 的 memory 來源。
 - 把 bootstrap 做成需求分析；需求分析是 `requirement-check` 的工作。

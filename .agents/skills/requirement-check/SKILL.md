@@ -1,13 +1,13 @@
 ---
 name: requirement-check
-description: "檢查 ClickUp 需求是否有明確 spec 與可驗收條件、彼此不矛盾；產出 Requirement Brief、R/AC 編號與 Open Questions。規劃前使用。"
+description: "檢查 ClickUp 需求是否有明確 spec 與可驗收條件、彼此不矛盾；產出 Requirement Brief、R/AC 編號與 Open Questions。需求確認階段使用。"
 ---
 
 # Requirement Check
 
 ## 目標
 
-在寫計劃之前，確認需求是**明確、可驗收、彼此不矛盾**的。輸出是一份可以讓實作者與獨立 reviewer 使用的 Requirement Brief，而不是把 ClickUp 內容原封不動貼過來。
+在進技術確認與實作之前，確認需求是**明確、可驗收、彼此不矛盾**的。輸出是一份可以讓實作者與獨立 reviewer 使用的 Requirement Brief，而不是把 ClickUp 內容原封不動貼過來。
 
 ## 輸入
 
@@ -125,7 +125,7 @@ AC 要涵蓋：
 
 - 可以合理推斷的，標成 **Assumption**，寫清楚影響，並請 requester 確認。
 - 不能推斷的，列成 **Open Question**，標明「問誰、為什麼重要、卡住哪個階段」。
-- 不要自己發明需求，也不要把 Open Question 藏進計劃裡。
+- 不要自己發明需求，也不要把 Open Question 藏進技術評估或實作裡。
 
 發問管道：優先在 ClickUp comment 問（留下紀錄），或請使用者去問。若使用者在對話中直接回答，把答案補回 brief 與 ClickUp。
 
@@ -136,13 +136,13 @@ AC 要涵蓋：
 1. 來源明確：spec 與 AC 可追溯到最新且明確的決策。
 2. AC 可驗收：可觀察、可測試、無實作細節，且覆蓋 spec 描述的所有情況。
 3. 每個 R 至少一個 AC，沒有孤兒 AC，沒有偷偷新增的行為。
-4. 矛盾與模糊不會阻擋下游規劃；Assumption 都有具名且 requester 接受。
+4. 矛盾與模糊不會阻擋下游（審查與技術確認）；Assumption 都有具名且 requester 接受。
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 依準則判斷可以進入規劃 |
-| `PASS WITH RISKS` | 依準則判斷可以進入規劃，但有需要留意的模糊處；每個都有具名 assumption 且 requester 接受 |
-| `BLOCKED` | 依準則判斷不能進入規劃（缺核心 spec／AC、核心 AC 不可驗收、有未解矛盾、關鍵依賴未確認） |
+| `PASS` | 依準則判斷可以進入需求審查與技術確認 |
+| `PASS WITH RISKS` | 依準則判斷可以繼續，但有需要留意的模糊處；每個都有具名 assumption 且 requester 接受 |
+| `BLOCKED` | 依準則判斷不能繼續（缺核心 spec／AC、核心 AC 不可驗收、有未解矛盾、關鍵依賴未確認） |
 
 流程治理維持硬規則：無法判斷哪個是最新決策時停下詢問；需求補充一律走 `requirement-addendum.md`，不得改寫原文。
 
@@ -205,7 +205,7 @@ AC 要涵蓋：
 
 ## Gate 與交接
 
-- Gate 通過後，載入 `api-alignment`（若有跨端／API 變更）或 `impl-plan`。
+- Gate 通過後，載入 `requirement-review` 做獨立需求審查。
 - 把 `requirement.md` 路徑、AC 編號、Open Questions 狀態交給下一個階段。
 - 若之後發現需求缺陷，回到這個 skill。**不得直接改寫 `requirement.md` 原文**：先停下向使用者確認，確認後以 `requirement-addendum.md` 補充並標示新增的字句；下游階段以 `requirement.md` + addendum 為準，再重跑下游 gate。
 
