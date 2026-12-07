@@ -11,7 +11,7 @@
 | `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾 |
 | `api-alignment` | 2. 前後端對齊 | 對齊 API 契約、部署順序、相容性與回滾 |
 | `impl-plan` | 3. 規劃 | 產出實作計劃與測試計劃 |
-| `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求 |
+| `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求；block 依 guideline 自行判斷，修正後複審 PASS 即直接進實作 |
 | `feature-dev` | 4. 實際開發 | 依 spec 實作、依 AC 寫測試、建立 PR |
 | `e2e-verify` | 5. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
 | `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證 |
@@ -82,8 +82,8 @@ API 對齊（api-alignment，可跳過，需記錄理由）
 規劃（impl-plan）
   │
   ▼
-獨立計劃審查（plan-review：需求冷讀、程式碼熱讀）
-  │ gate
+獨立計劃審查（plan-review：需求冷讀、程式碼熱讀；block 依 guideline 自行判斷）
+  │ gate（PASS／PASS WITH RISKS 即通過）
   ▼
 實作 + AC 測試 + PR（feature-dev）
   │ gate
@@ -114,13 +114,13 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 
 **Code review 的觸發時機**：PR 建立且 E2E 全部跑完後，才載入 `code-review`。不要在 PR 未建立或 E2E 未完成時做獨立 code review。
 
-任何階段發現規格或設計缺陷，都回到最早受影響的階段重跑，不在地端硬補。
+任何階段發現規格或設計缺陷，都回到最早受影響的階段重跑，不在地端硬補。計劃階段的修正走複審：審查 agent 查證前一輪 findings 確實修好即直接進實作，不重跑一輪完整 plan-review。需要改需求時不得直接改寫 `requirement.md`——先停下詢問使用者，確認後另寫 `requirement-addendum.md` 並標示新增字句。
 
 ## 審查隔離矩陣
 
 | 審查 | 可以讀 | 不要讀 |
 | --- | --- | --- |
-| `plan-review` | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review |
+| `plan-review` | `plan.md`、repo code、專案文件、專案 memory | `requirement.md`／`api.md`、ClickUp、spec／AC 原文、需求討論、作者推理、先前 review（複審模式例外：可帶前一輪 findings 原文與 triage，只查證修復） |
 | `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
 | `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `plan.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
@@ -142,11 +142,11 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 
 ## 設計原則
 
-- **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有計劃、測試、PR 都對應 AC 編號。
-- **Gate 不能口頭通過**：每個階段有明確的產出與通過條件；blocker 未解就停。
-- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。
+- **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有計劃、測試、PR 都對應 AC 編號。需求本身不可回頭改寫，補充一律走 `requirement-addendum.md`。
+- **Gate 不能口頭通過**：每個階段有明確的產出與通過條件。plan-review 的 block 由 reviewer 依 guideline 自行判斷（技術明確、覆蓋完整、不回頭改需求、修復確認、複審通過即結案），不是數 blocker／major 的數量。
+- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。複審後 PASS（含 PASS WITH RISKS）即直接進實作。
 - **Code review 在 PR＋E2E 後**：reviewer 看的是已建立、已驗證的 PR，不是還在修的版本。
-- **查證與決策分離**：reviewer 不替實作者決定要不要修；實作者要逐項查證後決定修正、保留、開票或回頭改規格。
+- **查證與決策分離**：reviewer 不替實作者決定要不要修；實作者要逐項查證後決定修正、保留、開票；需要改規格時停下詢問使用者，以 addendum 記錄。
 - **證據優先**：測試指令、輸出、trace、截圖、commit SHA 都要留下。
 - **小 PR、可回滾**：大 PR 逐 commit 說明；跨端變更要寫部署順序與回滾。
 
@@ -159,6 +159,7 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 ├── state.md          # 目前階段、gate、未解事項
 ├── config.md         # 工具、code review engine、memory 來源
 ├── requirement.md    # Requirement Brief + AC
+├── requirement-addendum.md  # 需求補充（標示新增字句；不改 requirement.md）
 ├── api.md            # API 契約與部署順序
 ├── plan.md           # 實作計劃 + 測試計劃
 ├── review-plan.md    # 計劃審查原文 + triage
