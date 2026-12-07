@@ -21,7 +21,7 @@
 
 | 審查 | Skill／模式 | 時機 | 可以讀 | 不要讀 | 產出 |
 | --- | --- | --- | --- | --- | --- |
-| 需求審查 | `requirement-review` | 需求 gate 前 | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check` 的推理與取捨、先前 review | `review-requirement.md` |
+| 需求與評估審查 | `requirement-review` | 技術確認完成後、實作 gate 前 | `requirement.md` + addendum、`preview.md`、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check`／`implement-preview` 的推理與取捨、先前 review | `review-requirement.md` |
 | Code review | `code-review` / full | 階段 5（必要）／pre-merge（選用） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md`、`review-merge.md` |
 | Comment 查證 | `code-review` / comments | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage | `review-human.md` |
 
@@ -31,12 +31,12 @@
 - **程式碼熱讀**：reviewer 可以讀 repo code、專案文件、專案 memory，驗證需求的假設與描述。
 - **查證與決策分離**：reviewer 只判斷「這條意見是否成立、證據是什麼」；fix／won't fix 由有 context 的實作者決定。
 
-### 為什麼 requirement-review 可以讀 code 和 requirement，卻不能讀需求討論
+### 為什麼 requirement-review 可以讀 code、requirement 和 preview，卻不能讀需求討論
 
-- 審查標的就是 requirement.md；它必須自包含、可驗收，reviewer 看不懂就是它的缺陷。
-- 讀 code 才能驗證需求提到的既有功能、欄位、流程是否真實存在、描述是否與現狀一致。
-- 讀 ClickUp 原文與需求討論會讓 reviewer 被過程與立場說服，失去獨立判斷需求品質的視角；「計劃冷讀」的價值改由「討論冷讀」承接。
-- 技術可行性由 `implement-preview` 負責，不是需求審查的責任。
+- 審查標的就是 requirement.md 與 preview.md；它們必須自包含、可驗收，reviewer 看不懂就是它們的缺陷。
+- 讀 code 才能驗證需求描述與現狀一致、preview 的假設結案有真實證據。
+- 讀 ClickUp 原文與需求討論、或各階段 agent 的推理過程，會讓 reviewer 被過程與立場說服，失去獨立判斷品質的視角；「計劃冷讀」的價值由「討論與取捨冷讀」承接。
+- 技術可行性的查證動作由 `implement-preview` 負責；審查只驗證其結案品質，不重做查證。
 
 ### 為什麼 code review 不能讀 preview／memory
 

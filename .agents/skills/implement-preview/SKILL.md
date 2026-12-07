@@ -113,9 +113,12 @@ description: "技術確認：依 requirement 做技術評估與可行性查證�
 
 ## 步驟 4：Handoff
 
-- 把 `preview.md` 交給 `feature-dev`：技術選擇、假設結案清單、契約草案與待確認問題、風險。
+- preview.md 完成後，**載入 `requirement-review` 做獨立審查**：連同 `requirement.md` 一起審，PASS（含 PASS WITH RISKS）後才進實作（`feature-dev`）。
+- 把 `preview.md` 交給審查與實作：技術選擇、假設結案清單、契約草案與待確認問題、風險。
 - **API 契約、部署順序、rollback 的最終版由實作 agent 在發 PR 時寫進 PR**（PR 的「行為變動」與「合併策略」段）；契約草案與對齊結果是實作的輸入，不是 sign-off。
 - requirement 之後有變更（addendum）→ 回本階段用**複查模式**：新 subagent 帶前一輪評估與 findings，只查證變更部分的假設與契約仍然成立。
+
+關於發現需求問題：大多數 finding 直接記錄即可——後面有獨立審查（`requirement-review`）接住；只有需要**改寫需求原文**或**範圍／目標分歧**時才停下詢問使用者（走 addendum）。
 
 ## 反模式
 

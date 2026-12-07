@@ -13,8 +13,8 @@
 | # | 階段 | Skill | Gate |
 | --- | --- | --- | --- |
 | 0 | Initial | `initial` | Task ID、repo、branch、工具、code review engine 已確認 |
-| 1 | 需求確認 | `requirement-check` + `requirement-review` | Requirement Brief 完成；requirement-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 2 | 技術確認 | `implement-preview` | 兩輪 subagent 交互確認完成：程式碼查證假設結案、契約對齊狀態清楚（可跳過需記錄） |
+| 1 | 需求確認 | `requirement-check` | Requirement Brief 完成；依準則自查通過 |
+| 2 | 技術確認與審查 | `implement-preview` + `requirement-review` | 兩輪 subagent 交互確認完成：程式碼查證假設結案、契約對齊狀態清楚；requirement-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS）（可跳過需記錄） |
 | 3 | 實作 | `feature-dev` | 依準則判斷通過；實作、AC 測試、PR 五段（含 API 契約與部署順序）完成 |
 | 4 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
 | 5 | Code review | `code-review`（full） | 依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
@@ -30,7 +30,7 @@
 
 | 審查 | 可以讀 | 不要讀 |
 | --- | --- | --- |
-| `requirement-review` | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、requirement-check 的推理與取捨、先前 review |
+| `requirement-review` | `requirement.md` + addendum、`preview.md`、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、requirement-check／implement-preview 的推理與取捨、先前 review |
 | `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論 |
 | `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 

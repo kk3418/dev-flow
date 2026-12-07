@@ -20,8 +20,8 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 | # | 階段 | Skill ID | 進入條件 | 通過條件（gate） |
 | --- | --- | --- | --- | --- |
 | 0 | Initial | `initial` | 收到任務 | Task ID、repo、branch、工具、code review engine 已確認 |
-| 1 | 需求確認 | `requirement-check` + `requirement-review` | Initial gate 通過 | Requirement Brief 完成；`requirement-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 2 | 技術確認 | `implement-preview` | 需求 gate 通過 | 兩輪 subagent 交互確認完成：程式碼查證假設全部結案；契約對齊狀態清楚（已對齊／待確認／N/A） |
+| 1 | 需求確認 | `requirement-check` | Initial gate 通過 | Requirement Brief 完成；`requirement-check` 依準則自查通過 |
+| 2 | 技術確認與審查 | `implement-preview` + `requirement-review` | 需求確認 gate 通過 | 兩輪 subagent 交互確認完成：程式碼查證假設全部結案、契約對齊狀態清楚（已對齊／待確認／N/A）；`requirement-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
 | 3 | 實際開發 | `feature-dev` | 技術確認 gate 通過 | 依準則判斷通過；實作、AC 測試、PR 五段（含 API 契約與部署順序）完成 |
 | 4 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 5 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 依準則判斷通過；有修正則複查確認修好且無新問題；findings 已 triage |
@@ -31,7 +31,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 
 ### 跳過規則
 
-- 階段 2（技術確認）可跳過：變更完全是既知模式——既有元件的小修、無新依賴、無 schema／契約／部署影響。必須在 `state.md` 寫「跳過理由 + 誰確認」。
+- 階段 2（技術確認與審查，含 `implement-preview` 與 `requirement-review`）可跳過：變更完全是既知模式——既有元件的小修、無新依賴、無 schema／契約／部署影響。必須在 `state.md` 寫「跳過理由 + 誰確認」。
 - 階段 7 不可跳過：每個 PR 合併前都要做 merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。小且低風險的變更可以做輕量檢查，但不能完全跳過。
 - 階段 7 的「新一輪 code review」是選用，由使用者決定要不要跑；若跳過，在 `state.md` 記錄理由，並以階段 5 的 code review 為準。
 - 其他階段不得跳過。若真的不適用，記為 `N/A` 並寫理由，不要假裝 PASS。
@@ -92,8 +92,8 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 
 | 階段 | 判斷者 | 判斷準則 |
 | --- | --- | --- |
-| 1 需求確認 | requirement-review agent | `requirement-review` 的 Block 判斷準則 |
-| 2 技術確認 | 主 agent | `implement-preview` 的 Gate 段 |
+| 1 需求確認 | 需求分析 agent（自查） | `requirement-check` 的 Gate 段 |
+| 2 技術確認與審查 | 主 agent（preview 交互確認）＋ requirement-review agent（依 guideline 判斷） | `implement-preview` 的 Gate 段＋`requirement-review` 的 Block 判斷準則 |
 | 3 實作 | 實作 agent | `feature-dev` 的 Gate 段 |
 | 5/6 review 鏈 | 實作 agent（reviewer 只查證與建議） | `code-review`／`review-response` 的 Gate 段 |
 | 0/4/7/8 | （事實性，見下） | — |
@@ -121,8 +121,8 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 | 發現 | 回到 | 重跑 |
 | --- | --- | --- |
 | 需求缺漏、AC 不可驗收、需求矛盾 | 1 需求確認（**先停下詢問使用者**；確認後只另寫 `requirement-addendum.md` 補充並標示新增字句，不改寫 `requirement.md`） | 1 → 2 → 3 → 4 → 5 |
-| 需求技術上矛盾／不可行（`implement-preview` 發現） | 1 需求確認（停下詢問 + addendum） | 1 → 2 → 3 → 4 → 5 |
-| 技術評估的假設錯誤、漏相依 | 2 技術確認 | 2 → 3 → 4 → 5 |
+| 需求技術上矛盾／不可行（`implement-preview` 或 `requirement-review` 發現） | 1 需求確認（停下詢問 + addendum） | 1 → 2 → 3 → 4 → 5 |
+| 技術評估的假設結案無證據、技術選擇與需求相衝突 | 2 技術確認（複查模式：補查證、改技術選擇） | 2 → 3 → 4 → 5 |
 | 實作時發現技術評估不可行 | 2 技術確認 | 2 → 3 → 4 → 5 |
 | `code-review` 發現 spec 解讀錯誤 | 1 需求確認 | 1 → 2 → 3 → 4 → 5 |
 
@@ -139,7 +139,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 
 | 審查 | Skill | 時機 | 可以讀 | 不要讀 |
 | --- | --- | --- | --- | --- |
-| 需求審查 | `requirement-review` | 需求 gate 前 | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check` 的推理與取捨、先前 review |
+| 需求與評估審查 | `requirement-review` | 技術確認完成後、實作 gate 前 | `requirement.md` + addendum、`preview.md`、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check`／`implement-preview` 的推理與取捨、先前 review |
 | Code review | `code-review`（full） | PR＋E2E 完成後、合併前 | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
 | Comment 查證 | `code-review`（comments） | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
@@ -156,7 +156,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 - requirement 或 preview 有實質變更時，走**複查**：新 session、輸入含前一輪 findings 原文與 triage（複查模式例外），只查證修好且無新問題；確認即結案進下一階段。
 - 若 harness 自動注入 memory／AGENTS.md，要求 reviewer 忽略與本次任務、需求討論、作者推理有關的內容；無法隔離時，改用可控制 context 的 runner。
 
-> `requirement-review` 審的是需求品質（明確、自包含、可驗收、與現狀一致）；技術可行性由 `implement-preview` 負責，不要讓需求 reviewer 判技術。
+> `requirement-review` 審的是需求品質與技術評估的結案品質；技術可行性的查證動作由 `implement-preview` 負責，審查只驗證其結案可信。
 
 ## PR 規範
 
@@ -190,7 +190,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 所有階段的 gate 通過，或跳過理由已記錄。
 - PR 五段完整（含 API 契約、部署順序、rollback），E2E 測試已進 repo 並通過。
 - **PR 建立且 E2E 通過後，才跑 `code-review` full。**
-- `requirement-review` 依 guideline 判斷通過；`implement-preview` 兩輪交互確認完成；`code-review`／`review-response` 依準則判斷通過，有修正則複查確認修好且無新問題。
+- `requirement-review` 依 guideline 判斷通過（複審 PASS／PASS WITH RISKS 即進實作）；`implement-preview` 兩輪交互確認完成；`code-review`／`review-response` 依準則判斷通過，有修正則複查確認修好且無新問題。
 - 人工 review 每條都經獨立查證、主 agent／實作 agent 決定、回覆與處理。
 - `pre-merge-check` 完成：合併策略、衝突、部署與回滾已確認；pre-merge code review 若有跑，findings 已 triage；沒跑則已記錄理由。
 - 合併後文件更新、ClickUp 任務關閉、follow-up 已建票。

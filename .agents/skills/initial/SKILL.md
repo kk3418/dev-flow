@@ -71,7 +71,7 @@ code_review:
 
 ## 步驟 4：確認 memory 來源
 
-`requirement-review` 可以讀專案 memory，但**不能**讀本次需求的討論過程與作者推理。確認：
+`requirement-review` 可以讀專案 memory，但**不能**讀本次需求的討論過程與各階段 agent 的推理。確認：
 
 - 哪些檔案／MCP 算專案 memory（例如 `AGENTS.md`、`docs/adr/`、memory MCP）。
 - 其中是否混有本次任務的需求討論紀錄、ClickUp 原文摘錄、作者推理。

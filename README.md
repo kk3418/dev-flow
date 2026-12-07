@@ -9,8 +9,8 @@
 | `initial` | 0. Initial | 確認任務資訊、解析工具與預設 code review engine、建立 `config.md` |
 | `dev-flow` | 總控 | 流程狀態機、gate 規則、回溯、審查隔離與 PR 規範 |
 | `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾，產出 Requirement Brief |
-| `requirement-review` | 1. 需求審查 | 獨立 reviewer 讀 requirement＋code＋專案文件＋memory，但不讀 ClickUp 原文與需求討論；block 依 guideline 自行判斷，修正後複審 PASS 即直接進技術確認 |
 | `implement-preview` | 2. 技術確認 | 依 requirement 做技術評估與可行性查證；能本地跑就在本地用 mock data 查證。兩輪 subagent 交互確認即 PASS：一輪程式碼查證（冷讀或熱讀由 subagent 自行判斷）、一輪契約對齊（跨端對齊 API 契約、三方服務查官方文檔） |
+| `requirement-review` | 2. 需求與評估審查 | 技術確認完成後，獨立 reviewer 一起審 requirement＋preview：審需求品質（明確、覆蓋、可驗收）與評估一致（假設結案有據、技術選擇與需求相容）；不讀 ClickUp 原文與各階段 agent 的推理；block 依 guideline 自行判斷，複審 PASS 即直接進實作 |
 | `feature-dev` | 3. 實際開發 | 依 spec 與技術評估實作、依 AC 寫測試、建立 PR（含 API 契約與部署順序） |
 | `e2e-verify` | 4. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
 | `code-review` | 5/7. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS |
@@ -73,13 +73,13 @@ Initial（initial：任務資訊、工具、code review engine）
   │ gate
   ▼
 需求確認（requirement-check）
-  │
-  ▼
-獨立需求審查（requirement-review：討論冷讀、程式碼熱讀；block 依 guideline 自行判斷）
-  │ gate（PASS／PASS WITH RISKS 即通過）
+  │ gate
   ▼
 技術確認（implement-preview：技術評估＋可行性查證，能本地跑就本地 mock data；兩輪 subagent 交互確認即 PASS——程式碼查證＋契約對齊；可跳過，需記錄理由）
-  │ gate
+  │
+  ▼
+獨立需求與評估審查（requirement-review：討論與取捨冷讀、程式碼熱讀；一起審 requirement + preview；block 依 guideline 自行判斷）
+  │ gate（PASS／PASS WITH RISKS 即通過）
   ▼
 實作 + AC 測試 + PR（feature-dev：PR 含 API 契約與部署順序）
   │ gate
@@ -110,7 +110,7 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 
 **Code review 的觸發時機**：PR 建立且 E2E 全部跑完後，才載入 `code-review`。不要在 PR 未建立或 E2E 未完成時做獨立 code review。
 
-任何階段發現規格或技術問題，都回到最早受影響的階段重跑，不在地端硬補。需求階段的修正走複審：審查 agent 查證前一輪 findings 確實修好即直接進技術確認，不重跑一輪完整 requirement-review。需要改需求時不得直接改寫 `requirement.md`——先停下詢問使用者，確認後另寫 `requirement-addendum.md` 並標示新增字句。
+任何階段發現規格或技術問題，都回到最早受影響的階段重跑，不在地端硬補。需求與評估審查的修正走複審：審查 agent 查證前一輪 findings 確實修好即直接進實作，不重跑一輪完整 requirement-review。需要改需求時不得直接改寫 `requirement.md`——先停下詢問使用者，確認後另寫 `requirement-addendum.md` 並標示新增字句。
 
 ## 審查隔離矩陣
 
