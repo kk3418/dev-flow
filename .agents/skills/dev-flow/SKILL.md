@@ -21,7 +21,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 | --- | --- | --- | --- | --- |
 | 0 | Initial | `initial` | 收到任務 | Task ID、repo、branch、工具、code review engine 已確認 |
 | 1 | 需求確認 | `requirement-check` + `requirement-review` | Initial gate 通過 | Requirement Brief 完成；`requirement-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 2 | 技術確認 | `implement-preview` | 需求 gate 通過 | 兩輪 subagent 交互確認完成；假設清單全部結案 |
+| 2 | 技術確認 | `implement-preview` | 需求 gate 通過 | 兩輪 subagent 交互確認完成：程式碼查證假設全部結案；契約對齊狀態清楚（已對齊／待確認／N/A） |
 | 3 | 實際開發 | `feature-dev` | 技術確認 gate 通過 | 依準則判斷通過；實作、AC 測試、PR 五段（含 API 契約與部署順序）完成 |
 | 4 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 5 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 依準則判斷通過；有修正則複查確認修好且無新問題；findings 已 triage |
