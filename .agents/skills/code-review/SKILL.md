@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "獨立 code review：用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀實作計劃、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證，供 PR＋E2E 後、review-response、pre-merge-check 使用。"
+description: "獨立 code review：用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀實作計劃、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋E2E 後、review-response、pre-merge-check 使用。"
 ---
 
 # Code Review
@@ -199,7 +199,9 @@ Packet：
 決策：Fix／Won't fix／Clarify／Follow-up／Escalate。
 
 - 不要盲信 reviewer：它的判定也可能錯。用 code、spec、測試反駁。
-- Blocker／major 必須修正，或由具名的人 waiver。
+- **硬規則—逐條確認**：每一條 finding 都要逐條確認是否該修；**承認要修的（Fix）必須修完**，不能留「之後再說」。
+- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS；沒修好或有新問題 → 修完再複查。
+- **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 若 finding 揭露 spec／設計問題，回到前面的階段。
 
 ## 步驟 4：保存與回報
@@ -210,11 +212,20 @@ Packet：
 
 ## Gate
 
+結論由**主 agent／實作 agent** 依以下準則判斷，不是數 blocker／major 的數量：
+
+1. 規格核心行為正確，沒有安全漏洞或資料遺失風險。
+2. 每條 finding 已 triage，且查證與決定都有證據。
+3. 沒修的項目有具名 waiver 或 follow-up ticket，且不影響正確性。
+4. 測試證據足夠（E2E 已通過、驗證紀錄完整）。
+
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 無未解 blocker／major；E2E 已通過；每條 finding 已 triage；測試證據足夠 |
-| `PASS WITH RISKS` | 只剩 minor／follow-up；有具名 waiver |
-| `BLOCKED` | 有 blocker／major 未解；reviewer 無法取得必要資訊；diff 與 PR 描述不一致 |
+| `PASS` | 有接受修正時，複查已確認前輪 findings 修好且沒帶入新問題；沒有要修項目時，依準則判斷可進下一階段 |
+| `PASS WITH RISKS` | 依準則判斷可以繼續，但有需要留意的風險；記錄風險與處理方式 |
+| `BLOCKED` | 依準則判斷不能進（核心行為錯誤、安全／資料風險、複查發現沒修好或帶入新問題、diff 與 PR 描述不一致、reviewer 無法取得必要資訊） |
+
+流程治理維持硬規則：承認要修的必須修完、有修正就要複查、waiver 要具名。
 
 ## 反模式
 
@@ -223,6 +234,7 @@ Packet：
 - 讓 reviewer 修改程式碼。
 - Reviewer 說什麼就改什麼，沒有自己查證。
 - 把 reviewer 的判定當成最終決定，沒有區分「查證」與「決策」。
-- 修正後沿用同一個 reviewer。
+- 修正後沿用同一個 reviewer（複查也要開新 session）。
+- 承認要修卻沒修完，或沒有複查就宣告 PASS。
 - 只留「LGTM」，沒有具體證據。
 - 把 blocker 降級成 minor 只為了通過 gate。

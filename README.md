@@ -14,7 +14,7 @@
 | `plan-review` | 3. 規劃審查 | 獨立 reviewer 讀計劃＋code＋專案文件＋memory，但不讀需求；block 依 guideline 自行判斷，修正後複審 PASS 即直接進實作 |
 | `feature-dev` | 4. 實際開發 | 依 spec 實作、依 AC 寫測試、建立 PR |
 | `e2e-verify` | 5. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
-| `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證 |
+| `code-review` | 6/8. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS |
 | `review-response` | 7. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
 | `pre-merge-check` | 8. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；pre-merge code review 選用 |
 | `post-merge-docs` | 9. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
@@ -143,8 +143,8 @@ E2E 測試（e2e-verify：本機跑完並記錄到 PR）
 ## 設計原則
 
 - **單一真相**：ClickUp 的 spec 與 AC 是唯一需求來源；所有計劃、測試、PR 都對應 AC 編號。需求本身不可回頭改寫，補充一律走 `requirement-addendum.md`。
-- **Gate 不能口頭通過**：每個階段有明確的產出與通過條件。plan-review 的 block 由 reviewer 依 guideline 自行判斷（技術明確、覆蓋完整、不回頭改需求、修復確認、複審通過即結案），不是數 blocker／major 的數量。
-- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。複審後 PASS（含 PASS WITH RISKS）即直接進實作。
+- **判斷分兩層**：結果判斷依各階段的準則（block 由負責 agent 依 guideline 判斷，不是數 blocker／major）；流程治理維持硬規則——逐條確認、承認要修就修完、修正後複查、waiver 具名、sign-off gate 不可自宣、跳過需記錄。事實性階段（initial、E2E、合併前、合併後）的條件是可驗證的事實。
+- **獨立審查**：計劃審查與 code review 都使用全新 context 的 agent；計劃審查**不看需求**，但可以讀 code／文件／memory。修正後走複查模式：新 session 只查證前輪 findings 修好且無新問題，確認即結案。
 - **Code review 在 PR＋E2E 後**：reviewer 看的是已建立、已驗證的 PR，不是還在修的版本。
 - **查證與決策分離**：reviewer 不替實作者決定要不要修；實作者要逐項查證後決定修正、保留、開票；需要改規格時停下詢問使用者，以 addendum 記錄。
 - **證據優先**：測試指令、輸出、trace、截圖、commit SHA 都要留下。

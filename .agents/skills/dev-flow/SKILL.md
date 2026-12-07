@@ -11,7 +11,7 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 
 - **進入條件**：前一個 gate 通過，或已記錄跳過理由。
 - **產出**：可被下一個階段或獨立 reviewer 使用的工件。
-- **通過條件**：沒有未解的 blocker/major，或有具名 waiver。
+- **通過條件**：依各階段的判斷準則判斷；流程治理（waiver、sign-off、複查）維持硬規則。
 
 這個 skill 是總控。實際執行時，用 `skill` 工具載入對應的 stage skill，照它的步驟做，不要只憑這張表跳過細節。
 
@@ -20,13 +20,13 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 | # | 階段 | Skill ID | 進入條件 | 通過條件（gate） |
 | --- | --- | --- | --- | --- |
 | 0 | Initial | `initial` | 收到任務 | Task ID、repo、branch、工具、code review engine 已確認 |
-| 1 | 需求確認 | `requirement-check` | Initial gate 通過 | 無 blocker；spec 與 AC 有編號；矛盾已解或有具名決策 |
-| 2 | 前後端對齊 | `api-alignment` | 有跨端／API／事件契約變更 | 契約、部署順序、相容性、回滾已確認並 sign-off |
+| 1 | 需求確認 | `requirement-check` | Initial gate 通過 | 依準則判斷通過；spec 與 AC 有編號；矛盾已解或有具名決策 |
+| 2 | 前後端對齊 | `api-alignment` | 有跨端／API／事件契約變更 | 依準則判斷通過；契約、部署順序、相容性、回滾已確認並 sign-off（sign-off 為硬性必要條件） |
 | 3 | 規劃 | `impl-plan` + `plan-review` | 需求 gate 通過 | 實作＋測試計劃完成；`plan-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 4 | 實際開發 | `feature-dev` | 計劃 gate 通過 | 實作、AC 測試、PR 五段完成 |
+| 4 | 實際開發 | `feature-dev` | 計劃 gate 通過 | 依準則判斷通過；實作、AC 測試、PR 五段完成 |
 | 5 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
-| 6 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 無未解 blocker/major；findings 已 triage |
-| 7 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 每條經獨立查證、主 agent 決定、回覆、修正；threads resolved |
+| 6 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 依準則判斷通過；有修正則複查確認修好且無新問題；findings 已 triage |
+| 7 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 依準則判斷通過；每條經獨立查證、主 agent 決定、回覆、處理；有修正則複查確認 |
 | 8 | 合併前 | `pre-merge-check` + `code-review`（full，選用） | 準備合併 | Merge readiness 完成；若有跑 pre-merge code review，無新 blocker；合併策略、部署、rollback 已寫 |
 | 9 | 合併後 | `post-merge-docs` | 已合併 | 文件更新、部署驗證、任務關閉、follow-up 建票 |
 
@@ -88,17 +88,36 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 
 ## Gate 規則
 
-每個階段結束時，給出三種結論之一：
+每個階段結束時，給出三種結論之一。判斷分兩層：
+
+**第一層—結果判斷（依準則，軟）**：結論由該階段負責的 agent 依「各階段的判斷準則」判斷，不是數 blocker／major 的數量。判斷權在各階段的分配：
+
+| 階段 | 判斷者 | 判斷準則 |
+| --- | --- | --- |
+| 1 需求確認 | 需求分析 agent | `requirement-check` 的 Gate 段 |
+| 2 API 對齊 | 對齊 agent | `api-alignment` 的 Gate 段 |
+| 3 規劃 | plan-review agent | `plan-review` 的 Block 判斷準則 |
+| 4 實作 | 實作 agent | `feature-dev` 的 Gate 段 |
+| 5 E2E | （事實性，見下） | — |
+| 6/7 review 鏈 | 實作 agent（reviewer 只查證與建議） | `code-review`／`review-response` 的 Gate 段 |
+| 8 合併前 | （事實性，見下） | — |
+| 9 合併後 | （事實性，見下） | — |
 
 | 結論 | 條件 | 動作 |
 | --- | --- | --- |
-| `PASS` | 所有通過條件達成，沒有 blocker/major | 進入下一階段 |
-| `PASS WITH RISKS` | 只剩 minor，且每項有負責人、期限、處理方式 | 記錄 waiver 後進入下一階段 |
-| `BLOCKED` | 有任何 blocker/major 未解 | 停在原階段，回報並要求決策 |
+| `PASS` | 依準則判斷可以進下一階段 | 進入下一階段 |
+| `PASS WITH RISKS` | 依準則判斷可以進，但有要留意的風險；記錄風險與處理方式 | 記錄後進入下一階段 |
+| `BLOCKED` | 依準則判斷不能進 | 停在原階段，回報並要求決策 |
 
-- **不能靠改定義通過 gate**。如果條件太嚴，先改流程並記錄，不要事後把 blocker 降級。
-- **Waiver 格式**：誰同意、同意什麼、為什麼、何時到期。沒有具名 waiver 的 blocker 不算通過。
-- **需要 sign-off 的 gate**（需求、API、合併）不能由實作者自己宣告通過。
+**第二層—流程治理（硬規則，不隨判斷改變）**：
+
+- **逐條確認**：review findings 逐條確認是否該修；承認要修的必須修完。
+- **複查**：有接受修正時，修完後發一輪複查 review（新 session、查證修好與無新問題）→ 確認即 PASS。
+- **Waiver 格式**：誰同意、同意什麼、為什麼、何時到期；沒有具名 waiver 的項目不算處理完。
+- **Sign-off gate**（需求、API、合併）不能由實作者自己宣告通過。
+- **跳過規則**：階段 2 可跳過需記錄；階段 8 不可跳過；其他階段不得跳過（不適用記 `N/A` + 理由）。
+- **事實性階段**（0、5、8、9）的條件是可驗證的事實（檔案存在、測試通過、部署確認），過就是過、不過就是不過，不走準則判斷。
+- **不能靠改定義通過 gate**。如果準則太嚴或太鬆，先改流程並記錄，不要事後硬拗結論。
 
 ## 回溯規則
 
@@ -139,8 +158,8 @@ description: "開發流程總控：Initial 初始化、需求確認、API 對齊
 - 一次一個關注點；需要多個 reviewer 時，每個都要獨立 context。
 - 審查輸出原文保存到 `review-plan.md` / `review-code.md` / `review-human.md` / `review-merge.md`，不要只留摘要。
 - **查證與決策分離**：reviewer 只查證與建議；fix / won't fix / clarify / follow-up 由有 context 的實作者決定。
-- 每一條 finding 都要 triage。Blockers 與 majors 必須修正，或由具名的人 waiver。
-- 修正後若設計或 code 有實質變更：code review 用**新的** reviewer 重跑，不要讓原 reviewer 確認自己的建議；`plan-review` 的修改後複審則照 `plan-review` skill 的規則——開新 session、只查證前一輪 findings 是否確實修好，複審 PASS（含 PASS WITH RISKS）即直接進實作，不再發一輪完整 plan-review。
+- 每一條 finding 都要 triage。**逐條確認是否該修；承認要修的必須修完；有接受修正就發複查 review 確認修好且無新問題**（硬規則）；不修的項目要具名 waiver。
+- 修正後若設計或 code 有實質變更：一律走**複查**——新 reviewer session，輸入含前一輪 findings 原文與 triage，只查證修好且沒帶入新問題；確認即結案進下一階段，不重跑一輪完整審查（plan 的複審、code review 的複查分別見各 skill）。
 - 若 harness 自動注入 memory／AGENTS.md，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容；無法隔離時，改用可控制 context 的 runner。
 
 > `plan-review` 不是需求覆蓋率審查。Reviewer 看不到原始 AC；若 reviewer 要求規格，記成「計劃不夠自包含」的 finding，不要把規格傳過去。
@@ -175,7 +194,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 所有階段的 gate 通過，或跳過理由已記錄。
 - PR 五段完整，E2E 測試已進 repo 並通過。
 - **PR 建立且 E2E 通過後，才跑 `code-review` full。**
-- `plan-review` 依 guideline 判斷通過（複審 PASS／PASS WITH RISKS 即進實作）；`code-review` 的 blocker/major 已修正或具名 waiver。
+- `plan-review` 依 guideline 判斷通過（複審 PASS／PASS WITH RISKS 即進實作）；`code-review`／`review-response` 依準則判斷通過，有修正則複查確認修好且無新問題。
 - 人工 review 每條都經獨立查證、主 agent／實作 agent 決定、回覆與處理。
 - `pre-merge-check` 完成：合併策略、衝突、部署與回滾已確認；pre-merge code review 若有跑，findings 已 triage；沒跑則已記錄理由。
 - 合併後文件更新、ClickUp 任務關閉、follow-up 已建票。

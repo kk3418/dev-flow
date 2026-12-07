@@ -94,7 +94,9 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 
 規則：
 
-- Blocker／major 一定要修正或由具名的人 waiver。
+- **硬規則—逐條確認**：每條 comment 經獨立查證後決定要修還是保留；**承認要修的必須修完**，不能留「之後再說」。
+- **硬規則—複查**：有接受修正時，修完後發一輪複查 review（新 session 的 `code-review`，只查證修好與沒帶入新問題）；複查確認 → PASS。
+- **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 不要一次大批修改後才回覆；容易漏掉或改壞。可以分批，但每批都要跑測試。
 - 修正時順便檢查有沒有同類問題，不要只修被指出的一行。
 - 如果意見揭露 spec／設計問題，回到前面的階段，不要只在 code 補。
@@ -123,15 +125,23 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 - 若新增測試，更新測試證據。
 - 回覆完、push 完，才 resolve thread。
 - 需要重新 review 時，明確請 reviewer 看哪些變更（附 commit SHA），不要只說「please re-review」。
-- 若修正幅度大（改行為、改契約、跨多檔），用**新的** `code-review` full review 再看一次，避免修正引入新問題。這個 review 不讀 plan／memory，只看更新後的 PR。
 
 ## Gate
 
+結論由**主 agent／實作 agent** 依以下準則判斷，不是數 blocker／major 的數量：
+
+1. 每條 comment 都有獨立查證、主 agent 決定、回覆、處理。
+2. correctness／規格相關的意見已處理，沒有用「style」打發。
+3. 測試綠（CI、本機重跑的證據）。
+4. 沒修的項目有具名 waiver 或 follow-up ticket。
+
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 每條 comment 都有獨立查證、主 agent 決定、回覆、處理；CI 綠；沒有未解 blocker |
-| `PASS WITH RISKS` | 只剩 minor／follow-up；已開票或有具名 waiver |
-| `BLOCKED` | 有未回覆的 blocker／major；測試失敗；規格問題未解 |
+| `PASS` | 有接受修正時，複查 review 已確認修好且沒帶入新問題；沒有要修項目時，依準則判斷可進下一階段 |
+| `PASS WITH RISKS` | 依準則判斷可以繼續，但有需要留意的風險；記錄風險與處理方式 |
+| `BLOCKED` | 依準則判斷不能進（有未查證／未回覆的意見、承認要修卻沒修完、測試失敗、規格問題未解） |
+
+流程治理維持硬規則：承認要修的必須修完、有修正就要複查、waiver 要具名、每條 thread 都要回覆後才 resolve。
 
 通過後載入 `pre-merge-check`；完成 merge readiness 後才合併。
 
@@ -146,5 +156,6 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 - 默默 resolve 沒有回覆。
 - 用「這是 style」打發 correctness 問題。
 - 修正後沒有重跑測試。
+- 承認要修卻沒修完，或沒有複查 review 就宣告 PASS。
 - 把超出範圍的意見硬塞進 PR，讓 PR 膨脹。
 - 與 reviewer 在 thread 裡長篇爭論，沒有找 owner 決定。

@@ -54,14 +54,16 @@
 6. **查證與決策分離**：reviewer 只查證與建議，不決定 fix／won't fix。
 7. **保存原文**：review 輸出原封不動存到 `review-*.md`，不要只留摘要。
 8. **一次一個關注點**：可以開多個 reviewer（正確性、安全、測試），但每個都要獨立 context，不要讓它們互相污染。
-9. **重大修改後換 reviewer**：code review 在 code 有大幅改動時，用新的 reviewer；不要讓原 reviewer 確認自己的建議。`plan-review` 的修改後複審是另一種模式：開**新的** reviewer session、輸入允許包含前一輪 findings 原文與 triage，只查證修復；複審 PASS（含 PASS WITH RISKS）即直接進實作，不再發一輪完整 plan-review（見 `plan-review/SKILL.md`）。
+9. **重大修改後走複查模式**：修正後不重跑一輪全新完整審查，而是「複查」——開**新的** reviewer session，輸入允許包含前一輪 findings 原文與 triage（這是先前 review 結論的唯一例外），任務只有兩個：前一輪 findings 是否確實修好、有沒有帶入新問題。複查確認 → 直接結案進下一階段；沒修好或有新問題 → 修完再複查。適用於 `plan-review` 的複審與 code review 的複查（分別見 `plan-review/SKILL.md` 與 `code-review/SKILL.md`）。
 10. **Memory 衛生**：若 memory／專案文件混有本次需求內容，先排除或改用只含專案知識的摘要。若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、計劃、作者推理有關的內容，並在輸出註明是否受到污染。
 
 ## 嚴重度定義
 
+嚴重度是 finding 的**共通詞彙**，用來描述證據的分量；gate 結論不靠數嚴重度，由各 skill 的判斷準則決定（見各 skill 的 Gate 段）。
+
 | 嚴重度 | 定義 | 處理 |
 | --- | --- | --- |
-| `blocker` | 安全漏洞、資料遺失、規格核心行為錯誤、build／測試失敗、無法回滾 | 必須修正或具名 waiver；不能合併 |
+| `blocker` | 安全漏洞、資料遺失、規格核心行為錯誤、build／測試失敗、無法回滾 | 逐條確認；承認要修就必須修完，或具名 waiver |
 | `major` | 可能造成 bug／regression、重要 AC 缺測試、明顯效能或維運風險 | 修正，或開票 + 具名 waiver |
 | `minor` | 邊界案例、可維護性、次要測試缺口 | 可修、可開票、可記錄 |
 | `nit` | 風格、命名、個人偏好 | 可忽略，但不要累積太多 |
@@ -88,11 +90,14 @@
 
 規則：
 
+- **逐條 triage**：每一條 finding 都要逐條確認是否該修；承認要修的必須修完，不能留「之後再說」（硬規則）。
+- **複查**：有接受修正時，修完後發一輪複查 review（新 session，只查證修好與沒帶入新問題）；複查確認 → PASS（硬規則）。
 - Blocker／major 不能只寫「之後再說」；要嘛修，要嘛具名 waiver。
-- 不要因為 finding 很多就只挑簡單的修；先處理 blocker/major。
+- 不要因為 finding 很多就只挑簡單的修；先處理 correctness 與安全相關的。
 - 修正後重跑測試；行為有變就更新 PR。
 - 如果 finding 揭露 spec／設計問題，回到前面的階段，不要只補 code。
 - Triage 由有 context 的實作者／主 agent 做，不是 reviewer。
+- Gate 結論由實作者／主 agent 依各 skill 的判斷準則決定，不是數 blocker／major 的數量。
 
 ## 記錄格式
 

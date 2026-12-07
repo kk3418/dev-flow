@@ -84,11 +84,20 @@ PR description 要讓沒參與討論的人看得懂；不要只貼 ticket 連結
 
 ## 步驟 5：Gate
 
+結論由實作 agent 依以下準則判斷，不是數 blocker／major 的數量：
+
+1. 所有 AC 有實作與對應測試。
+2. 驗證綠：lint／typecheck／unit／integration。
+3. PR 五段完整（E2E 段可先寫計畫），且與實際 diff 一致。
+4. 未完成項目有 ticket 或負責人，不影響已實作的 AC。
+
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 所有 AC 有實作與測試；lint／typecheck／unit／integration 綠；PR 五段完整（E2E 段可先寫計畫） |
-| `PASS WITH RISKS` | 只剩 minor／follow-up；每項有 ticket 或負責人 |
-| `BLOCKED` | 有 blocker/major 未解；測試失敗；PR 缺少必要資訊 |
+| `PASS` | 依準則判斷可以進入 E2E |
+| `PASS WITH RISKS` | 依準則判斷可以進入 E2E，但有需要留意的風險；記錄風險與處理方式 |
+| `BLOCKED` | 依準則判斷不能進（AC 缺實作或測試、驗證紅、PR 缺少必要資訊） |
+
+流程治理維持硬規則：**不得為了讓測試過而改產品行為或 skip 失敗測試**；驗證紅就是紅，不能用 waiver 變綠。
 
 通過後進入 Handoff。
 

@@ -13,13 +13,13 @@
 | # | 階段 | Skill | Gate |
 | --- | --- | --- | --- |
 | 0 | Initial | `initial` | Task ID、repo、branch、工具、code review engine 已確認 |
-| 1 | 需求確認 | `requirement-check` | spec／AC 明確、可驗收、無矛盾 |
-| 2 | API 對齊 | `api-alignment` | 契約、部署順序、回滾已 sign-off（可跳過，需記錄） |
+| 1 | 需求確認 | `requirement-check` | 依準則判斷通過；spec／AC 明確、可驗收、無矛盾 |
+| 2 | API 對齊 | `api-alignment` | 依準則判斷通過；契約、部署順序、回滾已 sign-off（sign-off 硬性必要；可跳過需記錄） |
 | 3 | 規劃 | `impl-plan` + `plan-review` | 計劃完成；plan-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 4 | 實作 | `feature-dev` | 實作、AC 測試、PR 五段完成 |
+| 4 | 實作 | `feature-dev` | 依準則判斷通過；實作、AC 測試、PR 五段完成 |
 | 5 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
-| 6 | Code review | `code-review`（full） | 無未解 blocker/major；findings 已 triage |
-| 7 | 他人 review | `review-response` + `code-review`（comments） | 每條 comment 經獨立查證、主 agent 決定、回覆、resolve |
+| 6 | Code review | `code-review`（full） | 依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
+| 7 | 他人 review | `review-response` + `code-review`（comments） | 依準則判斷通過；每條 comment 經獨立查證、主 agent 決定、回覆、處理；有修正則複查確認 |
 | 8 | 合併前 | `pre-merge-check`（+ `code-review` full，選用） | Merge readiness 完成；若有跑 pre-merge code review，無新 blocker；合併策略、部署、rollback 已寫 |
 | 9 | 合併後 | `post-merge-docs` | 文件、部署驗證、ClickUp、follow-up 完成 |
 
@@ -37,7 +37,7 @@
 - Reviewer 唯讀，不修改 code、不 commit。
 - Reviewer 只查證與建議；fix／won't fix 由有 context 的實作者決定。
 - 原文存到 `.dev-flow/<TASK-ID>/review-*.md`，不要只留摘要。
-- 修正後若設計或 code 有實質變更：code review 用新的 reviewer 重跑；plan-review 則由審查 agent 複審（新 session、查證前一輪 findings 確實修好），PASS／PASS WITH RISKS 即直接進實作，不再發一輪完整 plan-review。
+- 修正後若設計或 code 有實質變更：一律走**複查**——新 reviewer session，只查證前一輪 findings 確實修好且沒帶入新問題；確認即結案進下一階段，不重跑一輪完整審查（plan 的複審、code review 的複查分別見各 skill）。
 
 ## 產出物
 
@@ -72,6 +72,7 @@
 - 把 plan／memory／作者推理傳給 code reviewer。
 - 把需求規格傳給 plan reviewer。
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
+- 承認要修卻沒修完，或沒有複查 review 就宣告 PASS。
 - 在 PR 未建立或 E2E 未完成時就做獨立 code review。
 - 把 `pre-merge-check` 當成可選而跳過 merge readiness。
 - 使用者沒要求就自動跑第二次（pre-merge）code review。
