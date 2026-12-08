@@ -1,6 +1,6 @@
 # Dev Flow Skills
 
-一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求確認 → 技術確認與需求審查 → 實作與撰寫測試 → 行為測試 → code review → 人工 review 與回覆 → 合併與收尾」變成一條有 gate、有產出、可重跑的流程。
+一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求確認 → 技術確認與需求審查 → 實作與撰寫測試 → 行為測試 → code review → 他人 review 與回覆 → 合併與收尾」變成一條有 gate、有產出、可重跑的流程。
 
 ## 包含的 skills
 
@@ -12,8 +12,8 @@
 | `implement-preview` | 2. 技術確認與需求審查 | 由全新 session 的 subagent 執行（與主 agent／需求作者 context 隔離）：依 guideline 自行判斷深度做技術評估與可行性查證，並以程式碼熱讀審查需求品質（明確、覆蓋、可驗收、與現狀一致）；findings 由主 agent triage |
 | `feature-dev` | 3/4. 實際開發＋撰寫測試 | 依 spec 與技術評估實作；撰寫測試＝AC＋改動的元件／函式／模組（unit test 保護共用函式與行為測試同等重要）；建立 PR（含 API 契約與部署順序） |
 | `behavior-verify` | 5. 行為測試 | 把 DB＋後端（＋前端）完整起來逐條測 AC；前端可串測試環境 API；能自動化的測試留在 repo，結果記錄到 PR |
-| `code-review` | 6. Code review | 自帶審查 guideline 的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS；複查最多 2 輪、審查期間不 push |
-| `review-response` | 7/8. 他人 review＋回覆 | 獨立查證人工意見，實作 agent 逐點決定修正、保留、開票；回覆 PR 留言並 push |
+| `code-review` | 6. Code review | 自帶審查 guideline 的獨立 code review；支援 full 與他人 comment 查證；修正後複查確認修好且無新問題即 PASS；複查最多 2 輪、審查期間不 push |
+| `review-response` | 7/8. 他人 review＋回覆 | 獨立查證他人意見，實作 agent 逐點決定修正、保留、開票；回覆 PR 留言並 push |
 | `merge` | 9. 合併與收尾 | PR 無阻斷問題且使用者同意時觸發（合併是 sign-off）：檢查並解決合併衝突、全套測試跑一遍、合併、有實質變動才更新 PR 描述；最後依 initial 確認的項目收尾（上線確認、總覽文件、交付文件、卡片完成、follow-up），不適用記 N/A |
 
 ## 使用方式
@@ -41,7 +41,7 @@
 @implement-preview 為 <TASK-ID> 做技術確認與需求審查
 @behavior-verify 跑 <TASK-ID> 的行為測試
 @code-review 用 full 模式看 <PR>
-@review-response 處理 <PR> 的人工 review
+@review-response 處理 <PR> 的他人 review
 ```
 
 ### 在其他 repo 使用
@@ -109,7 +109,7 @@ Initial（initial：任務資訊、工具、環境啟動指令）
 | --- | --- | --- |
 | `implement-preview` 的需求審查 | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、requirement-check 的推理與取捨（複查模式例外：可帶前一輪 findings 原文與 triage，只查證修復） |
 | `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結果／triage |
-| `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
+| `code-review` / comments | 他人 review comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
 三個原則：
 
@@ -148,7 +148,7 @@ Initial（initial：任務資訊、工具、環境啟動指令）
 ├── preview.md        # 技術評估 + 假設查證 + 需求審查 findings
 ├── review-code.md    # 階段 6 code review 原文 + triage
 ├── behavior.md       # 行為測試清單與證據
-├── review-human.md   # 人工 comment 查證 + 實作 agent triage + 回覆
+├── review-human.md   # 他人 comment 查證 + 實作 agent triage + 回覆
 └── review-merge.md   # 合併與收尾紀錄（衝突解法、測試、收尾）
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: dev-flow
-description: "開發流程總控：Initial 初始化、需求確認、技術確認與需求審查（implement-preview，查證深度依 guideline 判斷）、實作與撰寫測試（feature-dev）、行為測試（behavior-verify）、PR＋行為測試後的 code-review、人工 review 查證與回覆、合併與收尾（merge，由使用者同意觸發）。用於開始或接續 feature/bugfix 任務；會依階段載入對應 skill 並執行 gate。"
+description: "開發流程總控：Initial 初始化、需求確認、技術確認與需求審查（implement-preview，查證深度依 guideline 判斷）、實作與撰寫測試（feature-dev）、行為測試（behavior-verify）、PR＋行為測試後的 code-review、他人 review 查證與回覆、合併與收尾（merge，由使用者同意觸發）。用於開始或接續 feature/bugfix 任務；會依階段載入對應 skill 並執行 gate。"
 ---
 
 # Dev Flow
@@ -140,7 +140,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 | 審查 | Skill | 時機 | 可以讀 | 不要讀 |
 | --- | --- | --- | --- | --- |
 | Code review | `code-review`（full） | PR＋行為測試完成後、合併前 | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage |
-| Comment 查證 | `code-review`（comments） | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
+| Comment 查證 | `code-review`（comments） | 他人 review 後 | 他人 review comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
 **Code review 的觸發時機**：PR 已建立且行為測試全部跑完後，才載入 `code-review`（full）。不要在 PR 未建立或行為測試未完成時跑獨立 code review。
 
@@ -192,7 +192,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - **PR 建立且行為測試通過後，才跑 `code-review` full。**
 - `implement-preview` 完成技術評估與需求審查：假設結案、需求 findings 已 triage（需求明確、覆蓋、可驗收、與現狀一致）、契約狀態清楚。
 - `code-review`／`review-response` 依準則判斷通過，有修正則複查確認修好且無新問題。
-- 人工 review 每條都經獨立查證、實作 agent 決定、回覆與處理。
+- 他人 review 每條都經獨立查證、實作 agent 決定、回覆與處理。
 - `merge` 完成：衝突已解、全套測試綠、使用者同意後合併、PR 描述與最終 diff 一致；收尾依 init 確認（上線確認、文件、交付文件、卡片完成、follow-up）或記 N/A。
 
 ## 反模式

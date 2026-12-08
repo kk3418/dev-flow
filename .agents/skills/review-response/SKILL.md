@@ -1,6 +1,6 @@
 ---
 name: review-response
-description: "人工 review 回覆：用獨立 context 的 code-review 查證每條意見，結果交由主 agent／實作 agent 逐點決定修正、保留、開票或升級，再回覆並更新 PR。他人 review 階段使用。"
+description: "他人 review 回覆：用獨立 context 的 code-review 查證每條意見，結果交由主 agent／實作 agent 逐點決定修正、保留、開票或升級，再回覆並更新 PR。他人 review 階段使用。"
 ---
 
 # Review Response
@@ -15,8 +15,8 @@ description: "人工 review 回覆：用獨立 context 的 code-review 查證每
 ## 前置
 
 - PR 已建立，本機行為測試已全部通過，結果已記錄在 PR。
-- `code-review`（full）已完成 triage；人工 review 的意見才進入本階段。
-- 若人工 review 先到，先收集意見，不要先回覆；等 code review 完成後再一起處理。
+- `code-review`（full）已完成 triage；他人 review 的意見才進入本階段。
+- 若他人 review 先到，先收集意見，不要先回覆；等 code review 完成後再一起處理。
 
 ## 步驟 1：收集所有意見
 
@@ -148,7 +148,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 ## 反模式
 
 - 實作者自己查自己的 code，然後把 comment 標成 done。
-- code review 還沒跑完就急著回覆人工 review。
+- code review 還沒跑完就急著回覆他人 review。
 - 把 reviewer 的判定當成最終決定，沒有自己查證。
 - 把 plan／memory／PR 以外的作者推理塞進查證 prompt。
 - 為了讓 reviewer 閉嘴而改，結果破壞規格。

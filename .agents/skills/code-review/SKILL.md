@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "獨立 code review：自帶審查 guideline，用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋行為測試後與 review-response 使用。"
+description: "獨立 code review：自帶審查 guideline，用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與他人 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋行為測試後與 review-response 使用。"
 ---
 
 # Code Review
@@ -21,7 +21,7 @@ description: "獨立 code review：自帶審查 guideline，用全新 context �
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
 | PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審（必要） |
-| `review-response` | comments | 查證人工 review 的每一條意見 |
+| `review-response` | comments | 查證他人 review 的每一條意見 |
 
 **觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。
 
@@ -53,7 +53,7 @@ Triage 決策：**Fix**（修正＋補測試）／**Won't fix**（附證據與�
 - 需求卡：ClickUp 的 spec／AC（只讀與這個 PR 有關的部分）
 - repo 程式碼（唯讀）
 - 測試與 CI 的指令、輸出、trace
-- comments 模式：要查證的人工 review comments（ID、作者、檔案:行、原文）
+- comments 模式：要查證的他人 review comments（ID、作者、檔案:行、原文）
 
 ### 絕對不要讀
 
@@ -142,7 +142,7 @@ Packet：
 
 ## 模式 2：Comment Verification
 
-用於 `review-response`。Reviewer 只查證人工意見，**不決定要不要修**；決定由主 agent／實作 agent 做。
+用於 `review-response`。Reviewer 只查證他人意見，**不決定要不要修**；決定由主 agent／實作 agent 做。
 
 ### 步驟 1：建立 comment packet
 
@@ -153,10 +153,10 @@ Packet：
 ### Reviewer prompt
 
 ```text
-你是獨立 reviewer，任務是查證人工 review 的每一條意見，不是決定要不要修。
+你是獨立 reviewer，任務是查證他人 review 的每一條意見，不是決定要不要修。
 
 你會看到：
-- 人工 review comments（ID、作者、檔案:行、原文）
+- 他人 review comments（ID、作者、檔案:行、原文）
 - PR diff、PR description、PR 附帶文件
 - 需求卡（spec／AC）
 - repo 程式碼（唯讀）

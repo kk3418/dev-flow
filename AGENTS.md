@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | `implement-preview` 的需求審查 | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、requirement-check 的推理與取捨 |
 | `code-review` / full | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論 |
-| `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
+| `code-review` / comments | 他人 review comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
 - 獨立 reviewer 每次都開**全新 subagent session**，不要傳 `sessionID`。`implement-preview` 的查證與需求審查也由隔離 subagent 執行，不由主 agent 在自己的 context 裡做。
 - `code-review` 自帶審查 guideline，不套用其他 review skill 當引擎；獨立 context、逐條 triage、複查機制都在 skill 內。
