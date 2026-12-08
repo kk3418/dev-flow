@@ -14,7 +14,7 @@ description: "人工 review 回覆：用獨立 context 的 code-review 查證每
 
 ## 前置
 
-- PR 已建立，本機 E2E 已全部通過，結果已記錄在 PR。
+- PR 已建立，本機行為測試已全部通過，結果已記錄在 PR。
 - `code-review`（full）已完成 triage；人工 review 的意見才進入本階段。
 - 若人工 review 先到，先收集意見，不要先回覆；等 code review 完成後再一起處理。
 
@@ -121,7 +121,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 ## 步驟 5：修正後
 
 - 重跑相關測試、lint、typecheck。
-- 若行為有變，更新 PR description 的「行為變動」與 E2E 清單。
+- 若行為有變，更新 PR description 的「行為變動」與行為測試清單。
 - 若新增測試，更新測試證據。
 - 回覆完、push 完，才 resolve thread。
 - 需要重新 review 時，明確請 reviewer 看哪些變更（附 commit SHA），不要只說「please re-review」。

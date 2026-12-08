@@ -12,17 +12,20 @@
 
 | # | 階段 | Skill | Gate |
 | --- | --- | --- | --- |
-| 0 | Initial | `initial` | Task ID、repo、branch、工具、code review engine 已確認 |
+| 0 | Initial | `initial` | Task ID、repo、branch、工具（含環境啟動指令）已確認 |
 | 1 | 需求確認 | `requirement-check` | Requirement Brief 完成；依準則自查通過 |
-| 2 | 技術確認與審查 | `implement-preview` + `requirement-review` | 兩輪 subagent 交互確認完成：程式碼查證假設結案、契約對齊狀態清楚；requirement-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS）（可跳過需記錄） |
-| 3 | 實作 | `feature-dev` | 依準則判斷通過；實作、AC 測試、repo 測試慣例、PR 五段（含 API 契約與部署順序）完成 |
-| 4 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
-| 5 | Code review | `code-review`（full） | 依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
-| 6 | 他人 review | `review-response` + `code-review`（comments） | 依準則判斷通過；每條 comment 經獨立查證、主 agent 決定、回覆、處理；有修正則複查確認 |
-| 7 | 合併前 | `pre-merge-check`（+ `code-review` full，選用） | Merge readiness 完成；若有跑 pre-merge code review，無新 blocker；合併策略、部署、rollback 已寫 |
-| 8 | 合併後 | `post-merge-docs` | 文件、部署驗證、ClickUp、follow-up 完成 |
+| 2 | 技術確認 | `implement-preview` | 查證深度由 agent 依 guideline 自行判斷（高風險區查深、沿用既有模式查淺）；假設逐條結案、契約對齊狀態清楚 |
+| 3 | 需求規劃檢查 | `requirement-review` | 一起審 requirement 與 preview；依 guideline 判斷通過（PASS 或 PASS WITH RISKS）（既知小修可跳過需記錄） |
+| 4 | 實際開發 | `feature-dev` | spec＋repo 慣例＋lint；依準則判斷通過；PR 五段（含 API 契約與部署順序）完成 |
+| 5 | 撰寫測試 | `feature-dev`（同 4） | AC＋改動的元件／函式／模組都有測試；unit test 保護共用函式與行為測試同等重要；repo 測試慣例補齊 |
+| 6 | 行為測試 | `behavior-verify` | DB＋後端（＋前端）完整起來逐條測 AC；可自動化的測試進 repo 且本機通過；清單與證據進 PR |
+| 7 | Code review | `code-review`（full） | PR＋行為測試完成後執行（必要）；依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
+| 8 | 他人 review | `review-response` + `code-review`（comments） | 每條 comment 經獨立查證、實作 agent 逐條決定 |
+| 9 | 回覆審查 | `review-response`（同 8） | PR 留言回覆＋push；有修正則複查確認 |
+| 10 | 合併前 | `pre-merge-check` | Merge readiness 完成：衝突、合併順序、部署、rollback、PR 完整性 |
+| 11 | 合併後 | `post-merge-close` | 依 init 確認的項目收尾：上線確認（若有部署）、總覽文件（若有變動）、交付文件、卡片狀態完成、follow-up；不適用記 N/A |
 
-**Code review 的觸發時機**：階段 5 的 full review 在 PR 建立且 E2E 全部跑完後執行，是必要的。階段 7 的 pre-merge code review 是選用，由使用者決定；沒跑要記錄理由，並以階段 5 的 review 為準。
+**Code review 的觸發時機**：階段 7 的 full review 在 PR 建立且行為測試全部跑完後執行，是必要的。正確性由它把關；`pre-merge-check` 只做 merge readiness，不重做 code review。
 
 **API 契約與部署順序**：由實作 agent 在發 PR 時寫進 PR 的「行為變動」與「合併策略」段；`implement-preview` 只做技術評估，不做 sign-off。
 
@@ -35,10 +38,11 @@
 | `code-review` / comments | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage |
 
 - 每次都開**全新 subagent session**，不要傳 `sessionID`。
+- `code-review` 自帶審查 guideline，不套用其他 review skill 當引擎；獨立 context、逐條 triage、複查機制都在 skill 內。
 - Reviewer 唯讀，不修改 code、不 commit。
 - Reviewer 只查證與建議；fix／won't fix 由有 context 的實作者決定。
 - 原文存到 `.dev-flow/<TASK-ID>/review-*.md`，不要只留摘要。
-- 修正後若設計或 code 有實質變更：一律走**複查**——新 reviewer session，只查證前一輪 findings 確實修好且沒帶入新問題；確認即結案進下一階段，不重跑一輪完整審查（requirement 的複審、code review 的複查分別見各 skill）。
+- 修正後若設計或 code 有實質變更：一律走**複查**——新 reviewer session，輸入含前一輪 findings 原文與 triage，只查證前一輪 findings 確實修好且沒帶入新問題；確認即結案進下一階段，不重跑一輪完整審查（requirement 的複審、code review 的複查分別見各 skill）。
 - Code review 的複查最多 2 輪；只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案。
 - Reviewer 跑完前不 push、不改 PR description；非修正的改動不能用複查帶過，要另跑 full review。
 
@@ -53,7 +57,7 @@
 ├── preview.md
 ├── review-requirement.md
 ├── review-code.md
-├── e2e.md
+├── behavior.md
 ├── review-human.md
 └── review-merge.md
 ```
@@ -73,12 +77,13 @@
 - 沒有 spec／AC 就開始寫 code。
 - 把 preview／memory／作者推理傳給 code reviewer。
 - 把 ClickUp 原文或需求討論傳給 requirement reviewer。
-- 跳過技術確認直接寫 code，或技術確認不跑不查。
+- 跳過技術確認直接寫 code，或技術確認不跑不查；需求核心或高風險的假設只靠猜。
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
 - 承認要修卻沒修完，或沒有複查 review 就宣告 PASS。
 - Reviewer 還在跑就 push，或只剩 minor／nit 還一輪一輪開複查。
-- 只對 AC 寫測試，沒照 repo 的測試慣例補齊。
-- 在 PR 未建立或 E2E 未完成時就做獨立 code review。
+- 只對 AC 寫測試，沒為改動的元件／函式／模組補 unit test，也沒照 repo 的測試慣例補齊。
+- 行為測試只 mock 不起真後端＋真 DB，就宣稱行為已驗證。
+- 在 PR 未建立或行為測試未完成時就做獨立 code review。
 - 把 `pre-merge-check` 當成可選而跳過 merge readiness。
-- 使用者沒要求就自動跑第二次（pre-merge）code review。
+- 合併後該收的沒收：文件有變動不更新、卡片不關、follow-up 不追；或項目不適用卻假裝做了。
 - 為讓測試過而改產品行為或 skip 測試。

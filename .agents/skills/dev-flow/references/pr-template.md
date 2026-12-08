@@ -36,15 +36,15 @@
 - **向後相容**: <舊 client／舊資料／舊 API 的行為>
 - **Rollback**: <怎麼退、資料能不能退>
 
-## E2E 測試清單
+## 行為測試清單
 
-| # | 測試 | 對應 AC | 檔案 | 結果 | 證據 |
+| # | 測試／驗證 | 對應 AC | 檔案／方式 | 結果 | 證據 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | ... | AC-1 | `e2e/...` | PASS | <CI run / trace / screenshot> |
+| 1 | ... | AC-1 | `e2e/...` | PASS | <本機執行輸出 / trace / screenshot> |
 
 **未自動化 / 缺口**:
 
-- AC-X: <為什麼不適合 E2E；手動驗證步驟；ticket>
+- AC-X: <為什麼不適合自動化；手動驗證步驟；ticket>
 
 ## 合併策略
 
@@ -86,7 +86,7 @@
 
 - **Unit**: `<command>` — <通過數／失敗說明>
 - **Integration**: `<command>` — ...
-- **E2E**: `<command>` — ...
+- **行為測試**: `<command>` — ...
 - **Lint / typecheck**: `<command>` — ...
 
 ## 風險
@@ -109,11 +109,10 @@
 - [ ] ClickUp 連結與 AC 已補
 - [ ] 每個 AC 都有實作與測試
 - [ ] `code-review` 完成，findings 已 triage
-- [ ] E2E 測試已進 repo 並通過
+- [ ] 行為測試已進 repo 並通過
 - [ ] 文件／changelog 已更新
 - [ ] 監控／告警已加
 - [ ] Feature flag 預設關閉
 - [ ] Migration／rollback 已驗證
 - [ ] pre-merge-check 的 merge readiness 已完成（衝突、合併順序、部署、rollback）
-- [ ] pre-merge code review 若有跑，findings 已 triage；沒跑已記錄理由
 - [ ] 沒有 secret／debug code／未開票的 TODO

@@ -1,6 +1,6 @@
 ---
 name: requirement-review
-description: "獨立需求與技術評估審查：用全新 context 的 subagent，在技術確認（implement-preview）完成後，一起審 requirement.md（含 addendum）與 preview.md；讀 repo 程式碼、專案文件與專案 memory，不讀 ClickUp 原文、需求討論、各階段 agent 的推理與先前 review。block 依 guideline 由 reviewer 自行判斷；修正後複審 PASS 即直接進實作。技術確認階段使用。"
+description: "獨立需求與技術評估審查：用全新 context 的 subagent，在技術確認（implement-preview）完成後，一起審 requirement.md（含 addendum）與 preview.md；讀 repo 程式碼、專案文件與專案 memory，不讀 ClickUp 原文、需求討論、各階段 agent 的推理與先前 review。block 依 guideline 由 reviewer 自行判斷；修正後複審 PASS 即直接進實作。需求規劃檢查階段使用。"
 ---
 
 # Requirement Review
@@ -57,7 +57,7 @@ description: "獨立需求與技術評估審查：用全新 context 的 subagent
 
 ## 步驟 1：確認文件版本
 
-- 確認 `requirement.md`（+ addendum）與 `preview.md` 都是最新版，且 implement-preview 的兩輪交互確認已完成。
+- 確認 `requirement.md`（+ addendum）與 `preview.md` 都是最新版，且技術確認已完成（查證深度依 `implement-preview` 的 guideline，由 agent 自行判斷）。
 - 記下檔案 hash，放進 review log。
 
 ## 步驟 2：建立 review packet

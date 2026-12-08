@@ -1,63 +1,26 @@
 ---
 name: pre-merge-check
-description: "合併前必要：檢查衝突 PR／分支、合併順序、部署與回滾、PR 完整性；可選用新的 code-review 做最後一次獨立審查。與 code review 職責分開。"
+description: "合併前必要：檢查衝突 PR／分支、合併順序、部署與回滾、PR 完整性。正確性由 dev-flow 階段 7 的 code review 把關，這裡只看 merge readiness，不重做逐行審查。"
 ---
 
 # Pre-Merge Check
 
-## 必要與選用
+## 必要
 
-- **必要**：merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。每個 PR 合併前都要做；小且低風險的變更可以做輕量版，但不能完全跳過。
-- **選用**：新一輪 code review（pre-merge review）。由使用者決定要不要跑；沒跑不會讓 gate 失敗，但要記錄理由，並以階段 5 的 code review 為準。
+Merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。每個 PR 合併前都要做；小且低風險的變更可以做輕量版，但不能完全跳過。
 
-建議跑 pre-merge code review 的情況：
-
-- 跨團隊／跨服務變更
-- DB migration、backfill、資料格式變更
-- auth、payment、權限、個資相關
-- 公開 API 或 mobile／外部 client
-- diff 較大（約 400 行以上）或 commit 很多
-- 距離階段 5 code review 已經有一段時間
-- 使用者要求「合併前再看一次」
+正確性、安全、測試品質已由 dev-flow 階段 7 的 code review 把關；**這個 skill 不重做逐行 code review**。
 
 ## 職責邊界
 
 | 項目 | 由誰負責 |
 | --- | --- |
-| Code 正確性、安全、效能、測試品質、規格符合 | `code-review`（full 模式，選用） |
 | 與其他 PR／分支的衝突、合併順序、rebase | 本 skill |
 | DB migration 順序、feature flag、部署與 rollback | 本 skill |
-| PR 五段完整性、CI、approvals、E2E 證據 | 本 skill |
+| PR 五段完整性、CI、approvals、行為測試證據 | 本 skill |
 | 合併後驗證 | 本 skill |
 
-**不要在這裡重做一次逐行 code review。** 若決定跑 pre-merge review，載入 `code-review`，讓它用新的 reviewer 做；本 skill 讀它的輸出，負責 merge readiness。
-
-## 步驟 1（選用）：合併前 code review
-
-這一步由使用者決定是否執行；沒跑不會讓 gate 失敗，但要記錄理由。
-
-階段 5 已經跑過一次 code review；若決定再跑，用**全新的 reviewer** 再看一次，特別是 E2E 後到現在的新改動、以及整合風險。
-
-- 用**新的 reviewer**，不要沿用階段 5 或 `review-response` 的 session。
-- 提供：完整 diff（base...head）、PR description、需求卡、PR 附帶文件、測試證據、CI。
-- 不要提供：`preview.md`、memory、PR 以外的作者辯解、先前的 review findings／triage。
-- 特別要求 reviewer 看：
-  - 上次 review 後的新改動（用 commit 範圍說明，不要給舊結論）
-  - 整合風險（與其他 PR／分支／服務的互動）
-  - migration／backfill／rollback
-  - feature flag／config／監控
-- 把這些關注點加進 full 模式的 reviewer prompt，但不要附上舊的 findings／triage。
-- 原文存到 `.dev-flow/<TASK-ID>/review-merge.md`，逐項 triage。
-
-若有跑，triage 規則跟 `code-review` 一樣：
-
-- Blocker：一定要修，或由具名的人 waiver；不能合併。
-- Major：修，或開票 + 具名 waiver。
-- Minor／nit：可修、可開票、可記錄。
-
-若新 review 發現 spec／設計問題，回到前面的階段，不要趕著合併。
-
-## 步驟 2：找衝突與相依 PR
+## 步驟 1：找衝突與相依 PR
 
 ### 搜尋
 
@@ -105,7 +68,7 @@ git diff --stat origin/<base>...HEAD
 - 解完後重新 request review（至少給 diff）。
 - 記錄「為什麼這樣解」，避免之後又被改回去。
 
-## 步驟 3：部署順序與回滾
+## 步驟 2：部署順序與回滾
 
 把部署與回滾寫成可執行的步驟，不要只寫「有問題就 rollback」：
 
@@ -125,7 +88,7 @@ git diff --stat origin/<base>...HEAD
 - rollback 後資料是否仍一致；若不能 rollback data，要有補救方案。
 - 監控／告警是否在部署前就位。
 
-## 步驟 4：合併前檢查清單
+## 步驟 3：合併前檢查清單
 
 - [ ] CI 全綠（required checks；若 repo 有 CI）
 - [ ] 需要的 approvals 都有
@@ -135,12 +98,12 @@ git diff --stat origin/<base>...HEAD
 - [ ] feature flag 預設關閉，開啟條件與負責人明確
 - [ ] 監控／告警已加
 - [ ] 文件／changelog 已更新
-- [ ] E2E 清單與證據完整
-- [ ] PR 五段完整（需求、改了什麼、行為變動、E2E、合併策略）
+- [ ] 行為測試清單與證據完整
+- [ ] PR 五段完整（需求、改了什麼、行為變動、行為測試、合併策略）
 - [ ] 衝突 PR／分支與解法已寫
 - [ ] 合併後的驗證步驟已寫
 - [ ] Rollback 計畫已寫
-- [ ] 若有跑 pre-merge code review，findings 已 triage：承認要修的已修完並經複查確認，不修的有具名 waiver；若沒跑，已記錄理由，且階段 5 code review 已完成
+- [ ] 階段 7 的 code review 已完成且 findings 已結案（承認要修的已修完並經複查確認，不修的有具名 waiver）
 
 ## 輸出模板
 
@@ -183,20 +146,16 @@ git diff --stat origin/<base>...HEAD
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | Merge readiness 完成（衝突、合併順序、部署、rollback、PR 完整性）；若有跑 pre-merge code review，無新 blocker；CI 綠（若 repo 有 CI）；approvals 足夠；rollback 可執行 |
+| `PASS` | Merge readiness 完成（衝突、合併順序、部署、rollback、PR 完整性）；階段 7 的 code review findings 已結案；CI 綠（若 repo 有 CI）；approvals 足夠；rollback 可執行 |
 | `PASS WITH RISKS` | 只剩 minor／已開票；有具名 waiver 與 rollback |
-| `BLOCKED` | Merge readiness 未完成；若有跑 pre-merge code review 且有新 blocker；衝突未解；migration／rollback 不可行；PR 資訊不完整 |
+| `BLOCKED` | Merge readiness 未完成；衝突未解；migration／rollback 不可行；PR 資訊不完整；階段 7 的 code review 有未結案的 blocker |
 
-通過後合併，載入 `post-merge-docs`。
+通過後合併，載入 `post-merge-close`。
 
 ## 反模式
 
-- 在這裡重做逐行 code review，沒有用 `code-review`。
-- 把 pre-merge code review 當成 merge readiness 的必要條件；使用者沒要求也自動跑。
-- 沒跑 pre-merge code review，也沒有在 `state.md`／PR 記錄理由。
-- 把整個 `pre-merge-check` 跳過，只憑階段 5 的 review 就合併。
-- 沿用同一個 reviewer，讓它確認自己的建議。
-- 只 review 增量，沒有看整體 diff 與整合風險。
+- 在這裡重做逐行 code review；正確性由階段 7 的 `code-review` 把關，這裡只看 merge readiness。
+- 把整個 `pre-merge-check` 跳過，只憑階段 7 的 review 就合併。
 - 合併前才發現 migration 編號衝突。
 - 用 `--ours`／`--theirs` 解衝突，沒有理解語意。
 - CI 沒綠就合併，或把失敗的 check 當成「已知問題」。

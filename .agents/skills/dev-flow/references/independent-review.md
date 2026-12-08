@@ -17,12 +17,10 @@
 
 ## 審查類型與 context 隔離
 
-> Code review engine 由 `initial` 解析並寫入 `.dev-flow/<TASK-ID>/config.md` 的 `code_review.engine`；未設定時使用 `code-review` 的內建清單。
-
 | 審查 | Skill／模式 | 時機 | 可以讀 | 不要讀 | 產出 |
 | --- | --- | --- | --- | --- | --- |
 | 需求與評估審查 | `requirement-review` | 技術確認完成後、實作 gate 前 | `requirement.md` + addendum、`preview.md`、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check`／`implement-preview` 的推理與取捨、先前 review | `review-requirement.md` |
-| Code review | `code-review` / full | 階段 5（必要）／pre-merge（選用） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md`、`review-merge.md` |
+| Code review | `code-review` / full | 階段 7（必要） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md` |
 | Comment 查證 | `code-review` / comments | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage | `review-human.md` |
 
 ### 名詞
@@ -43,7 +41,7 @@
 - `preview.md` 是作者的技術推理與取捨；reviewer 看了會傾向「有寫評估就好」，而不是「code 是否真的正確」。
 - Memory 可能含先前的結論、triage、作者推理，會造成 anchoring。
 - Code review 的判斷依據應該是：PR、diff、需求卡、PR 附帶文件、code、測試證據。
-- **時機**：階段 5 的 full review 在 PR 已建立且 E2E 全部跑完後執行，是必要的；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定。不要讓 reviewer 看還在修的版本。
+- **時機**：階段 7 的 full review 在 PR 已建立且行為測試全部跑完後執行，是必要的。不要讓 reviewer 看還在修的版本。
 
 ## 共用規則
 
@@ -128,7 +126,7 @@ Reviewer 看的必須是同一個版本，複查看的必須只是修正。
 
 ## 記錄格式
 
-`review-requirement.md` / `review-code.md` / `review-human.md` / `review-merge.md` 建議長這樣：
+`review-requirement.md` / `review-code.md` / `review-human.md` 建議長這樣：
 
 ```markdown
 # Review Log — <TASK-ID> — <種類>

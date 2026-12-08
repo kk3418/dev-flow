@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "獨立 code review：用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋E2E 後、review-response、pre-merge-check 使用。"
+description: "獨立 code review：自帶審查 guideline，用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋行為測試後與 review-response 使用。"
 ---
 
 # Code Review
@@ -14,27 +14,24 @@ description: "獨立 code review：用全新 context 的 subagent，只讀 PR／
 3. 固定輸出格式，原文保存。
 4. 由有 context 的實作者／主 agent triage，不是 reviewer 自己決定。
 
-這個 skill 不發明另一套 review 方法論。若環境已有預設的 code review skill（團隊的 `/review`、`code-review` 或既有 review skill），優先把它當審查引擎；本 skill 負責隔離、輸入清單、輸出格式與 triage。若預設 skill 會自動讀 plan／memory／改檔案，**不要**在這個模式下用它，改用本 skill 的內建清單。
+這個 skill 自帶審查 guideline（檢查清單、嚴重度、輸出格式），**不套用其他 review skill 當引擎**；獨立 context、逐條 triage、複查機制是本 skill 的一部分，不因環境裡有其他 review skill 而改變。
 
 ## 使用時機
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋E2E 完成後（dev-flow 階段 5） | full | PR 建立後的獨立自審（必要） |
+| PR＋行為測試完成後（dev-flow 階段 7） | full | PR 建立後的獨立自審（必要） |
 | `review-response` | comments | 查證人工 review 的每一條意見 |
-| `pre-merge-check` | full | 合併前用新的 reviewer 再看一次（選用，由使用者決定） |
 
-**觸發時機**：full 模式只在 PR 已建立、E2E 全部跑完後執行。階段 5 的 full review 是必要；`pre-merge-check` 內的第二次 full review 是選用，由使用者決定，沒跑時要記錄理由。
+**觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。
 
 > 嚴重度定義、triage 格式與共用規則見 `../dev-flow/references/independent-review.md`。
 
 ## 團隊設定
 
-- **預設 code review skill**：由 `initial` 在任務開始時解析，寫入 `.dev-flow/<TASK-ID>/config.md` 的 `code_review.engine`；未設定時使用本 skill 的內建清單。
 - **Reviewer agent**：`general`（唯讀；若團隊有專用 review agent，替換此值）
-- **輸出位置**：`.dev-flow/<TASK-ID>/review-code.md`、`review-human.md`、`review-merge.md`
-
-若 `config.md` 指定了預設 skill，載入它之後仍要套用本 skill 的隔離規則；預設 skill 若會自動讀 plan／memory／改檔案，就不要用它。**不要**把本 skill 的 wrapper 當成預設引擎；它是隔離層，不是 review 方法論。
+- **輸出位置**：`.dev-flow/<TASK-ID>/review-code.md`、`review-human.md`
+- **修正策略**：`config.md` 的 `code_review.fix_policy`（`ask`：triage 後先問使用者再修；`auto`：直接修，結案時回報）
 
 ## 隔離規則（最重要）
 
@@ -77,7 +74,7 @@ Packet：
 - 需求卡: <ClickUp URL 或 spec/AC 摘要>
 - PR description: <原文>
 - Diff: <gh pr diff 或 git diff 的輸出路徑>
-- 測試證據: <unit/integration、E2E 清單與結果、CI link>
+- 測試證據: <unit/integration、行為測試清單與結果、CI link>
 - 附帶文件: <PR 內連結的文件路徑>
 ```
 
@@ -90,7 +87,7 @@ Packet：
 - 用 `subagent`，全新 session，不要傳 `sessionID`。
 - 一次一個 reviewer；需要第二個關注點（例如 security）時另開獨立 session。
 - Reviewer 唯讀：不能 Write／Edit／commit。
-- 保存原文到 `.dev-flow/<TASK-ID>/review-code.md`（pre-merge 可用 `review-merge.md`）。
+- 保存原文到 `.dev-flow/<TASK-ID>/review-code.md`。
 - 開之前把 PR head SHA 記進 review log；reviewer 跑完前不 push、不改 PR description（見 `independent-review.md` 的「審查期間凍結」）。
 
 ### Reviewer prompt
@@ -208,7 +205,7 @@ Packet：
 
 ## 步驟 4：保存與回報
 
-- 原文存 `.dev-flow/<TASK-ID>/review-code.md`、`review-human.md` 或 `review-merge.md`。
+- 原文存 `.dev-flow/<TASK-ID>/review-code.md` 或 `review-human.md`。
 - Triage 表放在同一份 log。
 - 把需要 reviewer 知道的結論回寫 PR（comments 模式回在原 thread）。
 
@@ -219,7 +216,7 @@ Packet：
 1. 規格核心行為正確，沒有安全漏洞或資料遺失風險。
 2. 每條 finding 已 triage，且查證與決定都有證據。
 3. 沒修的項目有具名 waiver 或 follow-up ticket，且不影響正確性。
-4. 測試證據足夠（E2E 已通過、驗證紀錄完整）。
+4. 測試證據足夠（行為測試已通過、驗證紀錄完整）。
 
 | 結論 | 條件 |
 | --- | --- |
