@@ -178,7 +178,7 @@ description: "技術確認與需求審查：由全新 session 的 subagent 執�
 
 - Gate 通過後，把 `preview.md` 交給實作（`feature-dev`）：技術選擇、假設結案清單、需求審查 findings 與處置、契約草案與待確認問題、風險。
 - **API 契約、部署順序、rollback 的最終版由實作 agent 在發 PR 時寫進 PR**（PR 的「行為變動」與「合併策略」段）；契約草案與對齊結果是實作的輸入，不是 sign-off。
-- requirement 之後有變更（addendum）、或依需求 findings 修正後 → 用**複查模式**：新 subagent（同樣隔離規則）帶前一輪評估與 findings 原文，只查證變更部分的假設與需求仍然成立；確認即結案進實作，不重跑整包。
+- requirement 之後有變更（addendum）、依需求 findings 修正後、或實作階段（`feature-dev`）技術選擇改變回頭 → 用**複查模式**：新 subagent（同樣隔離規則）帶前一輪評估與 findings 原文，只查證變更部分的假設與需求仍然成立；確認即結案進實作，不重跑整包。
 
 ## 反模式
 
