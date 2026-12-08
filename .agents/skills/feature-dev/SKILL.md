@@ -1,13 +1,13 @@
 ---
 name: feature-dev
-description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動的元件／函式／模組；unit test 與行為測試同等重要）、建立／更新 PR（含 API 契約與部署順序）；PR 與行為測試完成後由 code-review 做獨立審查。實作與撰寫測試階段使用。"
+description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動的元件／函式／模組；unit test 與行為測試同等重要）、建立／更新 PR（含 API 契約與部署順序）；PR 與行為測試完成後由 self-review 做獨立審查。實作與撰寫測試階段使用。"
 ---
 
 # Feature Development
 
 ## 目標
 
-把 requirement（+ preview 的技術選擇）變成可合併的程式碼與 PR。測試不是「有寫就好」：**每個 AC 都有對應的驗證，且這次改動的元件／函式／模組都有測試直接涵蓋**——unit test 保護共用函式，與行為測試同等重要。獨立 code review 不在這個階段跑；PR 建立且行為測試完成後，才載入 `code-review`。
+把 requirement（+ preview 的技術選擇）變成可合併的程式碼與 PR。測試不是「有寫就好」：**每個 AC 都有對應的驗證，且這次改動的元件／函式／模組都有測試直接涵蓋**——unit test 保護共用函式，與行為測試同等重要。獨立 self-review 不在這個階段跑；PR 建立且行為測試完成後，才載入 `self-review`。
 
 ## 前置
 
@@ -24,7 +24,7 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 - 主 context 已經很大（長任務、大量探索）→ 把範圍明確的子任務交出去（例：某模組的 unit test 清單、獨立 AC 的實作）。
 - 可以平行的工作（FE／BE、互相獨立的模組）→ 分開派發再整合。
 - 想要冷一點的測試視角 → 把「寫測試」交給只看 spec＋diff＋repo 慣例的 subagent。
-- 實作裡出現需要被挑戰的東西時（由主 agent 判斷）→ 開**對抗審查** subagent：例如 requirement 沒定義的行為改變、順帶修復某個既有 bug（為什麼這樣修是對的、會不會影響其他呼叫處）、超出 spec 邊界的取捨。照 code-review 的隔離規則，只給 spec＋diff＋repo code（**不給** `preview.md` 與作者推理），任務是「證明這個實作是錯的」——找邊界、攻擊面、與 spec 衝突的路徑。findings 照樣逐條 triage；這是階段內的加強檢查，不取代階段 6 的 code review。
+- 實作裡出現需要被挑戰的東西時（由主 agent 判斷）→ 開**對抗審查** subagent：例如 requirement 沒定義的行為改變、順帶修復某個既有 bug（為什麼這樣修是對的、會不會影響其他呼叫處）、超出 spec 邊界的取捨。照 self-review 的隔離規則，只給 spec＋diff＋repo code（**不給** `preview.md` 與作者推理），任務是「證明這個實作是錯的」——找邊界、攻擊面、與 spec 衝突的路徑。findings 照樣逐條 triage；這是階段內的加強檢查，不取代階段 6 的 self-review。
 
 派發規則：
 
@@ -130,21 +130,21 @@ PR description 要讓沒參與討論的人看得懂；不要只貼 ticket 連結
 PR 建立後，這個階段的主要工作就完成了。接著：
 
 1. 載入 `behavior-verify`，把 DB＋後端（＋前端）完整起來逐條測 AC，可自動化的測試寫進 repo，在本機跑完，把清單與證據補進 PR。
-2. 行為測試全部通過後，載入 `code-review`（full 模式）做獨立 code review。
-3. Code review 的 triage 在 `code-review` skill 的步驟 3；修正後若行為有變，回到 `behavior-verify` 重跑受影響的測試。
-4. Code review 開始後不再往 PR 加非修正的改動；該補的測試、story 在這個階段就補完。
+2. 行為測試全部通過後，載入 `self-review`（full 模式）做獨立 self-review。
+3. Self-review 的 triage 在 `self-review` skill 的步驟 3；修正後若行為有變，回到 `behavior-verify` 重跑受影響的測試。
+4. Self-review 開始後不再往 PR 加非修正的改動；該補的測試、story 在這個階段就補完。
 
-**不要在 PR 未建立或行為測試未完成時跑 code review。**
+**不要在 PR 未建立或行為測試未完成時跑 self-review。**
 
 ## 反模式
 
 - 先寫 code 再回頭補 spec／AC。
 - 測試只測 mock，沒有測行為。
-- 只對 AC 寫測試，這次改動的元件／函式／模組沒有測試直接涵蓋，也沒照 repo 的測試慣例補齊，等 code review 或使用者指出才補。
+- 只對 AC 寫測試，這次改動的元件／函式／模組沒有測試直接涵蓋，也沒照 repo 的測試慣例補齊，等 self-review 或使用者指出才補。
 - 為了讓測試過而改產品行為，或 skip 失敗測試。
 - PR 太大、commit 混在一起，reviewer 無法逐段看。
 - PR description 出現只有 session 內才懂的代號，或同一批情境在不同段落重複列。
-- PR 還沒建立或行為測試還沒跑完就送 code review。
-- 把 code review 的 triage 塞回這個階段的 gate，讓 PR 遲遲不能進行為測試。
+- PR 還沒建立或行為測試還沒跑完就送 self-review。
+- 把 self-review 的 triage 塞回這個階段的 gate，讓 PR 遲遲不能進行為測試。
 - 修正後沒有重跑測試，或沒有更新 PR。
-- 把 spec 問題當成 code review 問題，在地端硬補。
+- 把 spec 問題當成 self-review 問題，在地端硬補。

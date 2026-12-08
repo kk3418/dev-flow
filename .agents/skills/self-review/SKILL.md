@@ -1,13 +1,15 @@
 ---
-name: code-review
-description: "獨立 code review：自帶審查 guideline，用全新 context 的 subagent，只讀 PR／diff、PR 附帶文件、需求卡與程式碼；不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援完整 review 與他人 comment 查證；修正後複查確認修好且無新問題即 PASS。供 PR＋行為測試後與 review-response 使用。"
+name: self-review
+description: "獨立 self-review：自帶審查 guideline，用全新 context 的 subagent 自審自己剛完成的 PR；只讀 PR／diff、PR 附帶文件、需求卡與程式碼，不讀技術評估（preview.md）、memory、PR 以外的作者推理與先前 review 結論。支援 self-review（full）與他人 comment 查證（comments）；修正後複查確認修好且無新問題即 PASS。供 PR＋行為測試後與 review-response 使用。"
 ---
 
-# Code Review
+# Self-Review（獨立自審）
+
+> 命名：審自己（本 agent 產出）的 PR 叫 **self-review**；受他人委託、給他人的 PR 做的審查才叫 code review。本 skill 的 full 模式是前者。
 
 ## 這個 skill 在做什麼
 
-把 code review 變成一個**可重複、可隔離**的步驟：
+把 self-review 變成一個**可重複、可隔離**的步驟：
 
 1. 只給 reviewer 允許的素材（PR、diff、需求卡、程式碼、測試證據）。
 2. 用全新 context 的 subagent 執行。
@@ -20,7 +22,7 @@ description: "獨立 code review：自帶審查 guideline，用全新 context �
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審（必要） |
+| PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後對自己 PR 的獨立自審（必要） |
 | `review-response` | comments | 查證他人 review 的每一條意見 |
 
 **觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。
@@ -41,8 +43,8 @@ Triage 決策：**Fix**（修正＋補測試）／**Won't fix**（附證據與�
 ## 團隊設定
 
 - **Reviewer agent**：`general`（唯讀；若團隊有專用 review agent，替換此值）
-- **輸出位置**：`.dev-flow/<TASK-ID>/review-code.md`、`review-human.md`
-- **修正策略**：`config.md` 的 `code_review.fix_policy`（`ask`：triage 後先問使用者再修；`auto`：直接修，結案時回報）
+- **輸出位置**：`.dev-flow/<TASK-ID>/review-self.md`、`review-human.md`
+- **修正策略**：`config.md` 的 `self_review.fix_policy`（`ask`：triage 後先問使用者再修；`auto`：直接修，結案時回報）
 
 ## 隔離規則（最重要）
 
@@ -65,7 +67,7 @@ Triage 決策：**Fix**（修正＋補測試）／**Won't fix**（附證據與�
 
 > 若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、技術評估、作者推理有關的內容，並在輸出註明是否受到污染。無法隔離時，改用可控制 context 的 runner。
 
-## 模式 1：Full Review
+## 模式 1：Self-Review（full）
 
 ### 步驟 1：建立 review packet
 
@@ -98,13 +100,13 @@ Packet：
 - 用 `subagent`，全新 session，不要傳 `sessionID`。
 - 一次一個 reviewer；需要第二個關注點（例如 security）時另開獨立 session。
 - Reviewer 唯讀：不能 Write／Edit／commit。
-- 保存原文到 `.dev-flow/<TASK-ID>/review-code.md`。
+- 保存原文到 `.dev-flow/<TASK-ID>/review-self.md`。
 - 開之前把 PR head SHA 記進 review log；**審查期間凍結**：reviewer 跑完前不 push、不改 PR description；使用者在審查中途要求加東西時，先說明這會讓本輪看的版本過期，請使用者選「取消本輪改完再審」或「等本輪結束另跑 full review」。
 
 ### Reviewer prompt
 
 ```text
-你是獨立 code reviewer。你只會看到：
+你是獨立 self-review reviewer，審的是這個 agent 剛完成的 PR。你只會看到：
 
 - PR description、diff、commit、變更檔案
 - PR 附帶或連結的文件
@@ -209,14 +211,14 @@ Packet：
 
 - 不要盲信 reviewer：它的判定也可能錯。用 code、spec、測試反駁。
 - **硬規則—逐條確認**：每一條 finding 都要逐條確認是否該修；**承認要修的（Fix）必須修完**，不能留「之後再說」。
-- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS。**複查收斂**：複查回報新問題時，有 blocker／major 或修正會改產品行為 → 修完再複查；只剩 minor／nit 且不改產品行為 → 修完逐條附**還原驗證**（把修正還原確認對應測試變紅，再改回來，指令與輸出記進 log）後結案，不再開 reviewer。複查最多 2 輪，超過就 `BLOCKED`，停下由使用者決定。
+- **硬規則—複查**：有接受修正時，修完後發一輪**複查 self-review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS。**複查收斂**：複查回報新問題時，有 blocker／major 或修正會改產品行為 → 修完再複查；只剩 minor／nit 且不改產品行為 → 修完逐條附**還原驗證**（把修正還原確認對應測試變紅，再改回來，指令與輸出記進 log）後結案，不再開 reviewer。複查最多 2 輪，超過就 `BLOCKED`，停下由使用者決定。
 - **硬規則—複查範圍**：複查只看對前輪 findings 的修正。前輪 head 之後加的非修正改動（新功能、重構、無關的補測試／story）另跑 full review，範圍限於這些 commit。
 - **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 若 finding 揭露 spec／設計問題，回到前面的階段。
 
 ## 步驟 4：保存與回報
 
-- 原文存 `.dev-flow/<TASK-ID>/review-code.md` 或 `review-human.md`，Triage 表放在同一份 log，不要只留摘要。log 建議長這樣：
+- 原文存 `.dev-flow/<TASK-ID>/review-self.md` 或 `review-human.md`，Triage 表放在同一份 log，不要只留摘要。log 建議長這樣：
 
 ```markdown
 # Review Log — <TASK-ID> — <full／comments>

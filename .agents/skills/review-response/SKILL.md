@@ -1,6 +1,6 @@
 ---
 name: review-response
-description: "他人 review 回覆：用獨立 context 的 code-review 查證每條意見，結果交由主 agent／實作 agent 逐點決定修正、保留、開票或升級，再回覆並更新 PR。他人 review 階段使用。"
+description: "他人 review 回覆：用獨立 context 的 self-review 查證每條意見，結果交由主 agent／實作 agent 逐點決定修正、保留、開票或升級，再回覆並更新 PR。他人 review 階段使用。"
 ---
 
 # Review Response
@@ -15,8 +15,8 @@ description: "他人 review 回覆：用獨立 context 的 code-review 查證每
 ## 前置
 
 - PR 已建立，本機行為測試已全部通過，結果已記錄在 PR。
-- `code-review`（full）已完成 triage；他人 review 的意見才進入本階段。
-- 若他人 review 先到，先收集意見，不要先回覆；等 code review 完成後再一起處理。
+- `self-review`（full）已完成 triage；他人 review 的意見才進入本階段。
+- 若他人 review 先到，先收集意見，不要先回覆；等 self-review 完成後再一起處理。
 
 ## 步驟 1：收集所有意見
 
@@ -42,9 +42,9 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 
 類型：correctness、spec、security、performance、test、style、question、out-of-scope。
 
-## 步驟 2：獨立查證（code-review / comments 模式）
+## 步驟 2：獨立查證（self-review / comments 模式）
 
-**不要自己先判斷對錯，也不要把自己的判斷寫進 reviewer prompt。** 載入 `code-review` skill，用 comments 模式開一個全新 subagent。
+**不要自己先判斷對錯，也不要把自己的判斷寫進 reviewer prompt。** 載入 `self-review` skill，用 comments 模式開一個全新 subagent。
 
 ### 給 reviewer
 
@@ -68,7 +68,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 
 原文存到 `.dev-flow/<TASK-ID>/review-human.md`。
 
-> Prompt 與輸出格式見 `../code-review/SKILL.md` 的「模式 2：Comment Verification」。
+> Prompt 與輸出格式見 `../self-review/SKILL.md` 的「模式 2：Comment Verification」。
 
 ## 步驟 3：主 agent／實作 agent 逐點決定
 
@@ -95,7 +95,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 規則：
 
 - **硬規則—逐條確認**：每條 comment 經獨立查證後決定要修還是保留；**承認要修的必須修完**，不能留「之後再說」。
-- **硬規則—複查**：有接受修正時，修完後發一輪複查 review（新 session 的 `code-review`，只查證修好與沒帶入新問題）；複查確認 → PASS。之後的收斂：複查回報新問題時，有 blocker／major 或修正會改產品行為 → 修完再複查；只剩 minor／nit 且不改產品行為 → 修完逐條附**還原驗證**（把修正還原確認對應測試變紅，再改回來）後結案，不再開 reviewer。複查最多 2 輪；複查期間不 push、不改 PR description。
+- **硬規則—複查**：有接受修正時，修完後發一輪複查 review（新 session 的 `self-review`，只查證修好與沒帶入新問題）；複查確認 → PASS。之後的收斂：複查回報新問題時，有 blocker／major 或修正會改產品行為 → 修完再複查；只剩 minor／nit 且不改產品行為 → 修完逐條附**還原驗證**（把修正還原確認對應測試變紅，再改回來）後結案，不再開 reviewer。複查最多 2 輪；複查期間不 push、不改 PR description。
 - **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 不要一次大批修改後才回覆；容易漏掉或改壞。可以分批，但每批都要跑測試。
 - 修正時順便檢查有沒有同類問題，不要只修被指出的一行。
@@ -148,7 +148,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 ## 反模式
 
 - 實作者自己查自己的 code，然後把 comment 標成 done。
-- code review 還沒跑完就急著回覆他人 review。
+- self-review 還沒跑完就急著回覆他人 review。
 - 把 reviewer 的判定當成最終決定，沒有自己查證。
 - 把 plan／memory／PR 以外的作者推理塞進查證 prompt。
 - 為了讓 reviewer 閉嘴而改，結果破壞規格。

@@ -97,7 +97,7 @@ implement_preview:
 - 工具可用性（含 DB／後端／前端啟動指令）
 - memory 來源（implement-preview 查證 subagent 用）
 - 測試指令與 repo 測試慣例（`testing`）
-- code review 修正策略（`code_review.fix_policy`：`ask`（預設，triage 後先問使用者再修）或 `auto`（直接修，結案時回報））
+- self-review 修正策略（`self_review.fix_policy`：`ask`（預設，triage 後先問使用者再修）或 `auto`（直接修，結案時回報））
 - 產出位置
 
 `state.md` 用 `dev-flow` 的模板。
