@@ -1,6 +1,6 @@
 # PR 慣例
 
-開 PR 或更新 PR description 前先讀這份。它規定 PR 的**版面與寫法**；`../../dev-flow/references/pr-template.md` 是沒有慣例可循時的通用模板。兩者版面衝突時以這份為準，但 dev-flow 要求的五項內容都要找得到（見最後的對照表）。
+開 PR 或更新 PR description 前先讀這份。它是 dev-flow **唯一的 PR 模板**：規定 PR 的版面、段落與寫法；dev-flow 要求的五項內容都要找得到（見最後的對照表）。repo 有自己固定的段落時照加在「已知缺口」之後，但版面與寫法仍以這份為準。
 
 ## 標題
 

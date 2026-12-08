@@ -175,8 +175,7 @@ README.md
 ├── dev-flow/
 │   ├── SKILL.md
 │   └── references/
-│       ├── independent-review.md
-│       └── pr-template.md
+│       └── independent-review.md
 ├── requirement-check/SKILL.md
 ├── requirement-review/SKILL.md
 ├── implement-preview/SKILL.md

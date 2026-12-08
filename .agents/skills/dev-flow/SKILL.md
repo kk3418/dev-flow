@@ -164,7 +164,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 ## PR 規範
 
-PR 必須包含以下五項內容（版面與寫法見 `../feature-dev/references/pr-conventions.md`；通用模板見 `references/pr-template.md`）。檢查的是內容有沒有，不是有沒有五個同名段落：
+PR 必須包含以下五項內容（版面與寫法統一見 `../feature-dev/references/pr-conventions.md`，段落怎麼對應見該檔的對照表）。檢查的是內容有沒有，不是有沒有五個同名段落：
 
 1. **需求規格**：ClickUp 連結、摘要、AC 清單（以 `requirement.md` + addendum 為準）。
 2. **改了什麼**：整體說明；較大的 PR 逐 commit 列出 SHA 與說明。

@@ -70,7 +70,7 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 
 ## 步驟 4：建立／更新 PR
 
-先讀 `references/pr-conventions.md`：標題、段落與寫法照它；沒有慣例可循的 repo 才直接套 `../dev-flow/references/pr-template.md`。不論用哪個版面，下面五項內容都要有（慣例的段落怎麼對應，見該檔最後的對照表）：
+先讀 `references/pr-conventions.md`：PR 的版面與寫法統一照它。不論 repo 有沒有自己的段落，下面五項內容都要有（慣例的段落怎麼對應，見該檔最後的對照表）：
 
 1. 需求規格（ClickUp + AC）
 2. 改了什麼（大 PR 逐 commit）
