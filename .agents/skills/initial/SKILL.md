@@ -65,7 +65,7 @@ testing:
 
 ## 步驟 3：確認 memory 來源
 
-`requirement-review` 可以讀專案 memory，但**不能**讀本次需求的討論過程與各階段 agent 的推理。確認：
+`implement-preview` 的查證 subagent 可以讀專案 memory，但**不能**讀本次需求的討論過程與各階段 agent 的推理。確認：
 
 - 哪些檔案／MCP 算專案 memory（例如 `AGENTS.md`、`docs/adr/`、memory MCP）。
 - 其中是否混有本次任務的需求討論紀錄、ClickUp 原文摘錄、作者推理。
@@ -74,7 +74,7 @@ testing:
 把結果寫進 `config.md`：
 
 ```yaml
-requirement_review:
+implement_preview:
   memory_sources:
     - <path / MCP>
   excluded:
@@ -95,7 +95,7 @@ requirement_review:
 - repo／base branch／branch
 - 協作者／部署單位
 - 工具可用性（含 DB／後端／前端啟動指令）
-- memory 來源（requirement-review 用）
+- memory 來源（implement-preview 查證 subagent 用）
 - 測試指令與 repo 測試慣例（`testing`）
 - code review 修正策略（`code_review.fix_policy`：`ask`（預設，triage 後先問使用者再修）或 `auto`（直接修，結案時回報））
 - 產出位置
@@ -127,5 +127,5 @@ Gate: PASS / BLOCKED
 - 還沒確認 repo／branch 就開始做技術評估。
 - 假裝某個 MCP／CLI 可用，實際沒裝。
 - 沒查環境啟動方式（DB／後端／前端），讓行為測試階段起不了環境。
-- 把本次需求的討論過程／作者推理放進 requirement-review 的 memory 來源。
+- 把本次需求的討論過程／作者推理放進查證 subagent 的 memory 來源。
 - 把 bootstrap 做成需求分析；需求分析是 `requirement-check` 的工作。

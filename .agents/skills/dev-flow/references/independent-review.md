@@ -1,9 +1,9 @@
 # Independent Review Protocol
 
-這份文件定義獨立審查的共用規則。實際的 prompt、輸入清單與輸出格式在兩個 skill：
+這份文件定義獨立審查的共用規則。實際的 prompt、輸入清單與輸出格式：
 
-- `../../requirement-review/SKILL.md`：需求審查（對需求討論冷讀、對程式碼熱讀）
 - `../../code-review/SKILL.md`：code review（full）與人工 comment 查證（comments）
+- 需求審查併入 `../../implement-preview/SKILL.md`：以程式碼熱讀審查 `requirement.md`，guideline 見該 skill
 
 ## 為什麼要獨立
 
@@ -19,29 +19,28 @@
 
 | 審查 | Skill／模式 | 時機 | 可以讀 | 不要讀 | 產出 |
 | --- | --- | --- | --- | --- | --- |
-| 需求與評估審查 | `requirement-review` | 技術確認完成後、實作 gate 前 | `requirement.md` + addendum、`preview.md`、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check`／`implement-preview` 的推理與取捨、先前 review | `review-requirement.md` |
-| Code review | `code-review` / full | 階段 7（必要） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md` |
+| 需求審查（併入技術確認） | `implement-preview` | 技術確認期間，由全新 session 的 subagent 執行 | `requirement.md` + addendum、repo code、專案文件、專案 memory | ClickUp 原文、需求討論、`requirement-check` 的推理與取捨 | `preview.md` 的「需求審查」段 |
+| Code review | `code-review` / full | 階段 6（必要） | PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、先前 review 結論／triage | `review-code.md` |
 | Comment 查證 | `code-review` / comments | 人工 review 後 | 人工 comments、PR／diff、PR 附帶文件、需求卡、repo code、測試／CI 證據 | `preview.md`、memory、PR 以外的作者推理、實作方先前的回覆／triage | `review-human.md` |
 
 ### 名詞
 
-- **需求討論冷讀**：requirement-review 的 reviewer 不看 ClickUp 原文、需求討論、需求分析者的推理；只看整理後的 Requirement Brief，獨立判斷品質。
-- **程式碼熱讀**：reviewer 可以讀 repo code、專案文件、專案 memory，驗證需求的假設與描述。
+- **需求討論冷讀**：審查需求的依據是 `requirement.md` + addendum 本身，不看 ClickUp 原文、需求討論、需求分析者的推理；執行的 subagent 與主 agent／需求作者的 context 完全隔離，只拿到這些輸入。
+- **程式碼熱讀**：審查者可以讀 repo code、專案文件、專案 memory，驗證需求的假設與描述和現狀一致。
 - **查證與決策分離**：reviewer 只判斷「這條意見是否成立、證據是什麼」；fix／won't fix 由有 context 的實作者決定。
 
-### 為什麼 requirement-review 可以讀 code、requirement 和 preview，卻不能讀需求討論
+### 為什麼需求審查用程式碼熱讀、卻不能讀需求討論
 
-- 審查標的就是 requirement.md 與 preview.md；它們必須自包含、可驗收，reviewer 看不懂就是它們的缺陷。
-- 讀 code 才能驗證需求描述與現狀一致、preview 的假設結案有真實證據。
-- 讀 ClickUp 原文與需求討論、或各階段 agent 的推理過程，會讓 reviewer 被過程與立場說服，失去獨立判斷品質的視角；「計劃冷讀」的價值由「討論與取捨冷讀」承接。
-- 技術可行性的查證動作由 `implement-preview` 負責；審查只驗證其結案品質，不重做查證。
+- 審查標的是 `requirement.md`；它必須自包含、可驗收，審查者看不懂就是它的缺陷。
+- 讀 code 才能驗證需求描述與現狀一致——這是需求審查有別於文件自查的價值。
+- 讀 ClickUp 原文與需求討論會讓審查者被過程與立場說服，失去獨立判斷品質的視角；需求有問題時**停下詢問使用者**，走 addendum，不改寫原文。
 
 ### 為什麼 code review 不能讀 preview／memory
 
 - `preview.md` 是作者的技術推理與取捨；reviewer 看了會傾向「有寫評估就好」，而不是「code 是否真的正確」。
 - Memory 可能含先前的結論、triage、作者推理，會造成 anchoring。
 - Code review 的判斷依據應該是：PR、diff、需求卡、PR 附帶文件、code、測試證據。
-- **時機**：階段 7 的 full review 在 PR 已建立且行為測試全部跑完後執行，是必要的。不要讓 reviewer 看還在修的版本。
+- **時機**：階段 6 的 full review 在 PR 已建立且行為測試全部跑完後執行，是必要的。不要讓 reviewer 看還在修的版本。
 
 ## 共用規則
 
@@ -53,7 +52,7 @@
 6. **查證與決策分離**：reviewer 只查證與建議，不決定 fix／won't fix。
 7. **保存原文**：review 輸出原封不動存到 `review-*.md`，不要只留摘要。
 8. **一次一個關注點**：可以開多個 reviewer（正確性、安全、測試），但每個都要獨立 context，不要讓它們互相污染。
-9. **重大修改後走複查模式**：修正後不重跑一輪全新完整審查，而是「複查」——開**新的** reviewer session，輸入允許包含前一輪 findings 原文與 triage（這是先前 review 結論的唯一例外），任務只有兩個：前一輪 findings 是否確實修好、有沒有帶入新問題。複查確認 → 直接結案進下一階段；沒修好或有新問題 → 依「複查收斂」處理。適用於 `requirement-review` 的複審與 code review 的複查（分別見 `requirement-review/SKILL.md` 與 `code-review/SKILL.md`）。
+9. **重大修改後走複查模式**：修正後不重跑一輪全新完整審查，而是「複查」——開**新的** reviewer session，輸入允許包含前一輪 findings 原文與 triage（這是先前 review 結論的唯一例外），任務只有兩個：前一輪 findings 是否確實修好、有沒有帶入新問題。複查確認 → 直接結案進下一階段；沒修好或有新問題 → 依「複查收斂」處理。適用於 code review 的複查（見 `code-review/SKILL.md`）；`implement-preview` 依需求 findings 修正後的複查模式見該 skill 的 Handoff。
 10. **Memory 衛生**：若 memory／專案文件混有本次需求內容，先排除或改用只含專案知識的摘要。若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、技術評估、作者推理有關的內容，並在輸出註明是否受到污染。
 
 ## 審查期間凍結
@@ -67,7 +66,7 @@ Reviewer 看的必須是同一個版本，複查看的必須只是修正。
 
 ## 複查收斂（code review）
 
-適用於 `code-review` full／comments 修正後的複查。`requirement-review` 的複審照它自己的準則 6。
+適用於 `code-review` full／comments 修正後的複查。`implement-preview` 的需求 findings 修正後走該 skill 的複查模式（帶前一輪 findings，只驗證變更部分）。
 
 - 第一輪複查一定要跑。
 - 複查回報「前輪沒修好」→ 修完再複查。
@@ -126,7 +125,7 @@ Reviewer 看的必須是同一個版本，複查看的必須只是修正。
 
 ## 記錄格式
 
-`review-requirement.md` / `review-code.md` / `review-human.md` 建議長這樣：
+`review-code.md` / `review-human.md` 建議長這樣：
 
 ```markdown
 # Review Log — <TASK-ID> — <種類>

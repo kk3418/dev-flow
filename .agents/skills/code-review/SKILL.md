@@ -20,7 +20,7 @@ description: "獨立 code review：自帶審查 guideline，用全新 context �
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋行為測試完成後（dev-flow 階段 7） | full | PR 建立後的獨立自審（必要） |
+| PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後的獨立自審（必要） |
 | `review-response` | comments | 查證人工 review 的每一條意見 |
 
 **觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。

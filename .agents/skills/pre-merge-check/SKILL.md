@@ -1,6 +1,6 @@
 ---
 name: pre-merge-check
-description: "合併前必要：檢查衝突 PR／分支、合併順序、部署與回滾、PR 完整性。正確性由 dev-flow 階段 7 的 code review 把關，這裡只看 merge readiness，不重做逐行審查。"
+description: "合併前必要：檢查衝突 PR／分支、合併順序、部署與回滾、PR 完整性。正確性由 dev-flow 階段 6 的 code review 把關，這裡只看 merge readiness，不重做逐行審查。"
 ---
 
 # Pre-Merge Check
@@ -9,7 +9,7 @@ description: "合併前必要：檢查衝突 PR／分支、合併順序、部署
 
 Merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。每個 PR 合併前都要做；小且低風險的變更可以做輕量版，但不能完全跳過。
 
-正確性、安全、測試品質已由 dev-flow 階段 7 的 code review 把關；**這個 skill 不重做逐行 code review**。
+正確性、安全、測試品質已由 dev-flow 階段 6 的 code review 把關；**這個 skill 不重做逐行 code review**。
 
 ## 職責邊界
 
@@ -103,7 +103,7 @@ git diff --stat origin/<base>...HEAD
 - [ ] 衝突 PR／分支與解法已寫
 - [ ] 合併後的驗證步驟已寫
 - [ ] Rollback 計畫已寫
-- [ ] 階段 7 的 code review 已完成且 findings 已結案（承認要修的已修完並經複查確認，不修的有具名 waiver）
+- [ ] 階段 6 的 code review 已完成且 findings 已結案（承認要修的已修完並經複查確認，不修的有具名 waiver）
 
 ## 輸出模板
 
@@ -146,16 +146,16 @@ git diff --stat origin/<base>...HEAD
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | Merge readiness 完成（衝突、合併順序、部署、rollback、PR 完整性）；階段 7 的 code review findings 已結案；CI 綠（若 repo 有 CI）；approvals 足夠；rollback 可執行 |
+| `PASS` | Merge readiness 完成（衝突、合併順序、部署、rollback、PR 完整性）；階段 6 的 code review findings 已結案；CI 綠（若 repo 有 CI）；approvals 足夠；rollback 可執行 |
 | `PASS WITH RISKS` | 只剩 minor／已開票；有具名 waiver 與 rollback |
-| `BLOCKED` | Merge readiness 未完成；衝突未解；migration／rollback 不可行；PR 資訊不完整；階段 7 的 code review 有未結案的 blocker |
+| `BLOCKED` | Merge readiness 未完成；衝突未解；migration／rollback 不可行；PR 資訊不完整；階段 6 的 code review 有未結案的 blocker |
 
 通過後合併，載入 `post-merge-close`。
 
 ## 反模式
 
-- 在這裡重做逐行 code review；正確性由階段 7 的 `code-review` 把關，這裡只看 merge readiness。
-- 把整個 `pre-merge-check` 跳過，只憑階段 7 的 review 就合併。
+- 在這裡重做逐行 code review；正確性由階段 6 的 `code-review` 把關，這裡只看 merge readiness。
+- 把整個 `pre-merge-check` 跳過，只憑階段 6 的 review 就合併。
 - 合併前才發現 migration 編號衝突。
 - 用 `--ours`／`--theirs` 解衝突，沒有理解語意。
 - CI 沒綠就合併，或把失敗的 check 當成「已知問題」。
