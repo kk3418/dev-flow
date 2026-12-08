@@ -93,7 +93,7 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 2. 改了什麼（大 PR 逐 commit）
 3. 行為變動
 4. 行為測試清單（此時可先寫計畫，`behavior-verify` 再補結果）
-5. 合併策略（先寫已知的，`pre-merge-check` 再補完整）
+5. 合併策略（先寫已知的，`merge` 階段再補完整）
 
 另外附：
 

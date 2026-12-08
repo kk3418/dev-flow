@@ -21,10 +21,9 @@
 | 6 | Code review | `code-review`（full） | PR＋行為測試完成後執行（必要）；依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | 每條 comment 經獨立查證、實作 agent 逐條決定 |
 | 8 | 回覆審查 | `review-response`（同 7） | PR 留言回覆＋push；有修正則複查確認 |
-| 9 | 合併前 | `pre-merge-check` | Merge readiness 完成：衝突、合併順序、部署、rollback、PR 完整性 |
-| 10 | 合併後 | `post-merge-close` | 依 init 確認的項目收尾：上線確認（若有部署）、總覽文件（若有變動）、交付文件、卡片狀態完成、follow-up；不適用記 N/A |
+| 9 | 合併 | `merge` | PR 無阻斷問題且**使用者同意**（合併是 sign-off，不能自己宣告） | 衝突已解、全套測試綠、已合併；PR 描述與最終 diff 一致（無實質變動可免）；收尾依 init 確認（上線確認、文件、交付文件、卡片完成、follow-up），不適用記 N/A |
 
-**Code review 的觸發時機**：階段 6 的 full review 在 PR 建立且行為測試全部跑完後執行，是必要的。正確性由它把關；`pre-merge-check` 只做 merge readiness，不重做 code review。
+**Code review 的觸發時機**：階段 6 的 full review 在 PR 建立且行為測試全部跑完後執行，是必要的。正確性由它把關；`merge` 只做衝突、測試、合併與收尾，不重做 code review。
 
 **API 契約與部署順序**：由實作 agent 在發 PR 時寫進 PR 的「行為變動」與「合併策略」段；`implement-preview` 只做技術評估與需求審查，不做 sign-off。
 
@@ -85,7 +84,7 @@
 - 只對 AC 寫測試，沒為改動的元件／函式／模組補 unit test，也沒照 repo 的測試慣例補齊。
 - 行為測試只 mock 不起真後端＋真 DB，就宣稱行為已驗證。
 - 在 PR 未建立或行為測試未完成時就做獨立 code review。
-- 把 `pre-merge-check` 當成可選而跳過 merge readiness。
+- 使用者沒同意就合併，或沒做衝突檢查與全套測試就合併。
 - 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者、另寫 addendum。
 - 合併後該收的沒收：文件有變動不更新、卡片不關、follow-up 不追；或項目不適用卻假裝做了。
 - 為讓測試過而改產品行為或 skip 測試。

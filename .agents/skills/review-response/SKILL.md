@@ -143,7 +143,7 @@ gh api repos/<owner>/<repo>/pulls/<PR>/reviews
 
 流程治理維持硬規則：承認要修的必須修完、有修正就要複查、waiver 要具名、每條 thread 都要回覆後才 resolve。
 
-通過後載入 `pre-merge-check`；完成 merge readiness 後才合併。
+通過後，PR 無阻斷問題且**使用者同意**時，載入 `merge` 執行合併與收尾；不要自己決定合併。
 
 ## 反模式
 

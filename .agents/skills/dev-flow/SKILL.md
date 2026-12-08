@@ -1,6 +1,6 @@
 ---
 name: dev-flow
-description: "開發流程總控：Initial 初始化、需求確認、技術確認與需求審查（implement-preview，查證深度依 guideline 判斷）、實作與撰寫測試（feature-dev）、行為測試（behavior-verify）、PR＋行為測試後的 code-review、人工 review 查證與回覆、合併前檢查、合併後收尾。用於開始或接續 feature/bugfix 任務；會依階段載入對應 skill 並執行 gate。"
+description: "開發流程總控：Initial 初始化、需求確認、技術確認與需求審查（implement-preview，查證深度依 guideline 判斷）、實作與撰寫測試（feature-dev）、行為測試（behavior-verify）、PR＋行為測試後的 code-review、人工 review 查證與回覆、合併與收尾（merge，由使用者同意觸發）。用於開始或接續 feature/bugfix 任務；會依階段載入對應 skill 並執行 gate。"
 ---
 
 # Dev Flow
@@ -28,13 +28,12 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 | 6 | Code review | `code-review`（full） | PR 已建立且行為測試全部跑完 | 依準則判斷通過；findings 已 triage；有修正則複查確認修好且無新問題 |
 | 7 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 每條意見經獨立查證、實作 agent 逐條決定 |
 | 8 | 回覆審查 | `review-response`（同階段 7） | 決定完成 | PR 每條留言已回覆並 push；有修正則複查確認；修正後重跑受影響測試 |
-| 9 | 合併前 | `pre-merge-check` | 準備合併 | Merge readiness 完成：衝突、合併順序、部署、rollback、PR 完整性 |
-| 10 | 合併後 | `post-merge-close` | 已合併 | 依 init 確認的項目收尾：上線確認（若有部署）、總覽文件（若有變動）、交付文件、卡片狀態完成、follow-up；不適用記 N/A |
+| 9 | 合併 | `merge` | PR 無阻斷問題且**使用者同意**（合併是 sign-off） | 衝突已解、全套測試綠、已合併；PR 描述與最終 diff 一致（無實質變動可免）；收尾依 init 確認（上線確認、文件、交付文件、卡片完成、follow-up），不適用記 N/A |
 
 ### 跳過規則
 
 - 階段 2 不得跳過；查證與需求審查的深度依 `implement-preview` 的 guideline 由 agent 判斷，沒有固定流程或輪數。
-- 階段 9 不可跳過：每個 PR 合併前都要做 merge readiness 檢查（衝突、合併順序、部署、rollback、PR 完整性）。小且低風險的變更可以做輕量檢查，但不能完全跳過。
+- 階段 9 不可跳過：合併前必做衝突檢查與全套測試，且必須由使用者同意觸發（sign-off 不能自己宣告）。收尾項目依 init 確認，不適用記 N/A。
 - 其他階段不得跳過。若真的不適用，記為 `N/A` 並寫理由，不要假裝 PASS。
 
 ## Stage 0：Initial
@@ -75,7 +74,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 - Base branch:
 - 協作者:
 - 部署單位:
-- 目前階段: <0-10> <名稱>
+- 目前階段: <0-9> <名稱>
 - Gate: PASS / PASS WITH RISKS / BLOCKED
 - 產出:
 - 未解事項:
@@ -95,7 +94,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 | 2 技術確認與需求審查 | 隔離 subagent（查證與審查）＋主 agent（triage findings、gate） | `implement-preview` 的 Gate 段 |
 | 3/4 實作與撰寫測試 | 實作 agent | `feature-dev` 的 Gate 段 |
 | 6/7/8 review 鏈 | 實作 agent（reviewer 只查證與建議） | `code-review`／`review-response` 的 Gate 段 |
-| 0/5/9/10 | （事實性，見下） | — |
+| 0/5/9 | （事實性，見下） | — |
 
 | 結論 | 條件 | 動作 |
 | --- | --- | --- |
@@ -112,7 +111,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 - **Sign-off gate**：sign-off 類的確認不能由實作者自己宣告通過。
 - **跳過規則**：階段 2 深度依 guideline；階段 9 不可跳過；其他階段不得跳過（不適用記 `N/A` + 理由）。
 - **不得改寫需求原文**：需求補充一律走 `requirement-addendum.md`；需要改原文時停下詢問使用者。
-- **事實性階段**（0、5、9、10）的條件是可驗證的事實（檔案存在、測試通過、部署確認），過就是過、不過就是不過，不走準則判斷。
+- **事實性階段**（0、5、9）的條件是可驗證的事實（檔案存在、測試通過、部署確認），過就是過、不過就是不過，不走準則判斷；階段 9 另有使用者同意的 sign-off 前提。
 - **不能靠改定義通過 gate**。如果準則太嚴或太鬆，先改流程並記錄，不要事後硬拗結論。
 
 ## 回溯規則
@@ -178,7 +177,7 @@ PR description 是活的：每次行為或測試變動都要更新，不要讓�
 ## 每個 gate 的回報格式
 
 ```text
-【Dev Flow】<TASK-ID> — 階段 <n>/10 <名稱>
+【Dev Flow】<TASK-ID> — 階段 <n>/9 <名稱>
 Gate: PASS / PASS WITH RISKS / BLOCKED
 產出: <路徑或連結>
 未解: <需處理項目清單；沒有就寫「無」>
@@ -194,8 +193,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - `implement-preview` 完成技術評估與需求審查：假設結案、需求 findings 已 triage（需求明確、覆蓋、可驗收、與現狀一致）、契約狀態清楚。
 - `code-review`／`review-response` 依準則判斷通過，有修正則複查確認修好且無新問題。
 - 人工 review 每條都經獨立查證、實作 agent 決定、回覆與處理。
-- `pre-merge-check` 完成：合併策略、衝突、部署與回滾已確認。
-- 合併後依 init 確認的項目收尾：上線確認、文件、交付文件、卡片完成、follow-up；不適用記 N/A。
+- `merge` 完成：衝突已解、全套測試綠、使用者同意後合併、PR 描述與最終 diff 一致；收尾依 init 確認（上線確認、文件、交付文件、卡片完成、follow-up）或記 N/A。
 
 ## 反模式
 
@@ -214,8 +212,8 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - Reviewer 還在跑就 push，或把新功能／重構混進修正，用複查帶過。
 - 只剩 minor／nit 還一輪一輪開複查。
 - 只對 AC 寫測試，沒有為改動的元件／函式／模組補測試，也沒照 repo 的測試慣例補齊。
-- 在 `pre-merge-check` 重做逐行 code review，而不是用 `code-review`。
-- 把 `pre-merge-check` 當成可選而跳過 merge readiness。
+- 在 `merge` 重做逐行 code review；正確性由階段 6 的 `code-review` 把關。
+- 使用者沒同意就合併，或沒做衝突檢查與全套測試就合併。
 - 為了讓測試過而改產品行為，或把失敗測試 skip 掉。
 - 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者、另寫 addendum。
 - PR 很大、沒有逐 commit 說明，卻要求別人 review。

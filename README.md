@@ -1,6 +1,6 @@
 # Dev Flow Skills
 
-一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求確認 → 技術確認與需求審查 → 實作與撰寫測試 → 行為測試 → code review → 人工 review 與回覆 → 合併 → 合併後收尾」變成一條有 gate、有產出、可重跑的流程。
+一組給 OpenCode 使用的開發流程 skills，把「初始化 → 需求確認 → 技術確認與需求審查 → 實作與撰寫測試 → 行為測試 → code review → 人工 review 與回覆 → 合併與收尾」變成一條有 gate、有產出、可重跑的流程。
 
 ## 包含的 skills
 
@@ -14,8 +14,7 @@
 | `behavior-verify` | 5. 行為測試 | 把 DB＋後端（＋前端）完整起來逐條測 AC；前端可串測試環境 API；能自動化的測試留在 repo，結果記錄到 PR |
 | `code-review` | 6. Code review | 自帶審查 guideline 的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS；複查最多 2 輪、審查期間不 push |
 | `review-response` | 7/8. 他人 review＋回覆 | 獨立查證人工意見，實作 agent 逐點決定修正、保留、開票；回覆 PR 留言並 push |
-| `pre-merge-check` | 9. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；不重做 code review |
-| `post-merge-close` | 10. 合併後收尾 | 依 initial 確認的工具與慣例收尾：總覽文件更新（若有變動）、給其他開發者的交付文件、追蹤卡片狀態設完成、follow-up 建票；不適用記 N/A |
+| `merge` | 9. 合併與收尾 | PR 無阻斷問題且使用者同意時觸發（合併是 sign-off）：檢查並解決合併衝突、全套測試跑一遍、合併、有實質變動才更新 PR 描述；最後依 initial 確認的項目收尾（上線確認、總覽文件、交付文件、卡片完成、follow-up），不適用記 N/A |
 
 ## 使用方式
 
@@ -97,10 +96,7 @@ Initial（initial：任務資訊、工具、環境啟動指令）
 實作 agent 逐點決定 + 修正 + 回覆 + push
   │ gate
   ▼
-合併前檢查（pre-merge-check：衝突／合併順序／部署／回滾／PR 完整性）
-  │ gate
-  ▼
-合併後收尾（post-merge-close：依 init 確認的項目收尾——文件、交付文件、卡片完成、follow-up）
+合併與收尾（merge：使用者同意後——衝突檢查／解衝突 → 全套測試 → 合併 → PR 描述有實質變動才更新 → 收尾依 init 確認）
 ```
 
 **Code review 的觸發時機**：PR 建立且行為測試全部跑完後，才載入 `code-review`。不要在 PR 未建立或行為測試未完成時做獨立 code review。
@@ -153,7 +149,7 @@ Initial（initial：任務資訊、工具、環境啟動指令）
 ├── review-code.md    # 階段 6 code review 原文 + triage
 ├── behavior.md       # 行為測試清單與證據
 ├── review-human.md   # 人工 comment 查證 + 實作 agent triage + 回覆
-└── review-merge.md   # 合併前檢查紀錄
+└── review-merge.md   # 合併與收尾紀錄（衝突解法、測試、收尾）
 ```
 
 團隊要留存的內容同步到 PR description 與 ClickUp；`.dev-flow/` 只是工作區。
@@ -177,8 +173,7 @@ README.md
 ├── behavior-verify/SKILL.md
 ├── code-review/SKILL.md
 ├── review-response/SKILL.md
-├── pre-merge-check/SKILL.md
-└── post-merge-close/SKILL.md
+└── merge/SKILL.md
 .claude/skills -> ../.agents/skills  # Claude Code 相容
 ```
 
