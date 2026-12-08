@@ -22,7 +22,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 | 0 | Initial | `initial` | 收到任務 | Task ID、repo、branch、工具、code review engine 已確認 |
 | 1 | 需求確認 | `requirement-check` | Initial gate 通過 | Requirement Brief 完成；`requirement-check` 依準則自查通過 |
 | 2 | 技術確認與審查 | `implement-preview` + `requirement-review` | 需求確認 gate 通過 | 兩輪 subagent 交互確認完成：程式碼查證假設全部結案、契約對齊狀態清楚（已對齊／待確認／N/A）；`requirement-review` 依 guideline 判斷通過（PASS 或 PASS WITH RISKS） |
-| 3 | 實際開發 | `feature-dev` | 技術確認 gate 通過 | 依準則判斷通過；實作、AC 測試、PR 五段（含 API 契約與部署順序）完成 |
+| 3 | 實際開發 | `feature-dev` | 技術確認 gate 通過 | 依準則判斷通過；實作、AC 測試、`config.md` 的 repo 測試慣例、PR 五段（含 API 契約與部署順序）完成 |
 | 4 | 測試 | `e2e-verify` | PR 可執行、本機環境可用 | agent 在本機自動跑 E2E；測試進 repo 且通過；清單與證據進 PR（CI 選用） |
 | 5 | Code review | `code-review`（full） | PR 已建立且 E2E 全部跑完 | 依準則判斷通過；有修正則複查確認修好且無新問題；findings 已 triage |
 | 6 | 他人 review | `review-response` + `code-review`（comments） | Code review triage 完成，有 review comments | 依準則判斷通過；每條經獨立查證、主 agent 決定、回覆、處理；有修正則複查確認 |
@@ -41,7 +41,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 載入 `initial` skill，照它的步驟完成 bootstrap：
 
 - 確認 ClickUp task ID／URL、repo、base branch、目前 branch、協作者、部署單位、deadline。
-- 解析環境工具與預設 code review engine，寫進 `config.md`。
+- 解析環境工具、repo 測試慣例與預設 code review engine，寫進 `config.md`。
 - 確認 requirement-review 的專案 memory 來源，排除需求討論過程與作者推理。
 - 建立 `.dev-flow/<TASK-ID>/state.md` 與 `config.md`。
 
@@ -107,7 +107,8 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 **第二層—流程治理（硬規則，不隨判斷改變）**：
 
 - **逐條確認**：review findings 逐條確認是否該修；承認要修的必須修完。
-- **複查**：有接受修正時，修完後發一輪複查 review（新 session、查證修好與無新問題）→ 確認即 PASS。
+- **複查**：有接受修正時，修完後發一輪複查 review（新 session、查證修好與無新問題）→ 確認即 PASS。Code review 的複查最多 2 輪；只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案（見 `references/independent-review.md` 的「複查收斂」）。
+- **審查期間凍結**：reviewer 跑完前不 push、不改 PR description；非修正的改動不能用複查帶過，要另跑 full review。
 - **Waiver 格式**：誰同意、同意什麼、為什麼、何時到期；沒有具名 waiver 的項目不算處理完。
 - **Sign-off gate**：sign-off 類的確認不能由實作者自己宣告通過。
 - **跳過規則**：階段 2 可跳過需記錄；階段 7 不可跳過；其他階段不得跳過（不適用記 `N/A` + 理由）。
@@ -160,7 +161,7 @@ description: "開發流程總控：Initial 初始化、需求確認與 requireme
 
 ## PR 規範
 
-PR 必須包含以下五段（完整模板見 `references/pr-template.md`）：
+PR 必須包含以下五項內容（版面與寫法見 `../feature-dev/references/pr-conventions.md`；通用模板見 `references/pr-template.md`）。檢查的是內容有沒有，不是有沒有五個同名段落：
 
 1. **需求規格**：ClickUp 連結、摘要、AC 清單（以 `requirement.md` + addendum 為準）。
 2. **改了什麼**：整體說明；較大的 PR 逐 commit 列出 SHA 與說明。
@@ -208,6 +209,9 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
 - reviewer 說什麼就改什麼，沒有查證。
 - 承認要修卻沒修完，或沒有複查 review 就宣告 PASS。
+- Reviewer 還在跑就 push，或把新功能／重構混進修正，用複查帶過。
+- 只剩 minor／nit 還一輪一輪開複查。
+- 只對 AC 寫測試，沒照 repo 的測試慣例補齊（例如新元件的 story）。
 - 在 `pre-merge-check` 重做逐行 code review，而不是用 `code-review`。
 - 把 `pre-merge-check` 當成可選而跳過 merge readiness。
 - 使用者沒要求就自動跑第二次（pre-merge）code review。

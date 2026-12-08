@@ -46,6 +46,8 @@ description: "依 requirement 與技術評估實作、按驗收條件寫測試�
 - 測試要 deterministic：不要 sleep、不要依賴執行順序、不要共用可變狀態。
 - 用 repo 既有的 fixture／factory／helper，不要自己發明一套。
 - 跑 repo 的 lint、typecheck、unit、integration；把指令與結果留下。
+- **照 `config.md` 的 `testing.required` 逐項補齊**（例如新增的共用 UI 元件要有 story、新增的檔案要有直接的 unit test）。AC 測試過了不代表這些有做。`config.md` 沒有 `testing` 段 → 回 `initial` 補查，不要當成沒有慣例。
+- 列出這次新增／大改的檔案，逐個確認有測試直接涵蓋；repo 有覆蓋率指令就跑一次看缺口。
 
 若某個 AC 不適合自動化，在 PR 寫清楚原因與手動驗證步驟。
 
@@ -54,6 +56,7 @@ description: "依 requirement 與技術評估實作、按驗收條件寫測試�
 在建立 PR 前，自己先看一次 diff：
 
 - [ ] 每個 AC 都有對應的程式碼與測試
+- [ ] `testing.required` 每一項都做了，或在 PR 寫明不適用的理由
 - [ ] 沒有 unrelated change、debug log、死碼
 - [ ] 錯誤處理與使用者提示符合 spec
 - [ ] 權限／tenant 隔離正確
@@ -65,7 +68,7 @@ description: "依 requirement 與技術評估實作、按驗收條件寫測試�
 
 ## 步驟 4：建立／更新 PR
 
-使用 `../dev-flow/references/pr-template.md`。至少包含五段：
+先讀 `references/pr-conventions.md`：標題、段落與寫法照它；沒有慣例可循的 repo 才直接套 `../dev-flow/references/pr-template.md`。不論用哪個版面，下面五項內容都要有（慣例的段落怎麼對應，見該檔最後的對照表）：
 
 1. 需求規格（ClickUp + AC）
 2. 改了什麼（大 PR 逐 commit）
@@ -88,14 +91,15 @@ PR description 要讓沒參與討論的人看得懂；不要只貼 ticket 連結
 
 1. 所有 AC 有實作與對應測試。
 2. 驗證綠：lint／typecheck／unit／integration。
-3. PR 五段完整（E2E 段可先寫計畫），且與實際 diff 一致。
-4. 未完成項目有 ticket 或負責人，不影響已實作的 AC。
+3. `config.md` 的 `testing.required` 逐項完成；不適用的項目在 PR 寫了理由。
+4. PR 五項內容完整（E2E 可先寫計畫），版面與寫法符合 `references/pr-conventions.md`，且與實際 diff 一致。
+5. 未完成項目有 ticket 或負責人，不影響已實作的 AC。
 
 | 結論 | 條件 |
 | --- | --- |
 | `PASS` | 依準則判斷可以進入 E2E |
 | `PASS WITH RISKS` | 依準則判斷可以進入 E2E，但有需要留意的風險；記錄風險與處理方式 |
-| `BLOCKED` | 依準則判斷不能進（AC 缺實作或測試、驗證紅、PR 缺少必要資訊） |
+| `BLOCKED` | 依準則判斷不能進（AC 缺實作或測試、repo 測試慣例沒補齊、驗證紅、PR 缺少必要資訊） |
 
 流程治理維持硬規則：**不得為了讓測試過而改產品行為或 skip 失敗測試**；驗證紅就是紅，不能用 waiver 變綠。
 
@@ -108,6 +112,7 @@ PR 建立後，這個階段的主要工作就完成了。接著：
 1. 載入 `e2e-verify`，把 E2E 測試寫進 repo，在本機跑完，把清單與證據補進 PR。
 2. E2E 全部通過後，載入 `code-review`（full 模式）做獨立 code review。
 3. Code review 的 triage 在 `code-review` skill 的步驟 3；修正後若行為有變，回到 `e2e-verify` 重跑受影響的測試。
+4. Code review 開始後不再往 PR 加非修正的改動；該補的測試、story 在這個階段就補完。
 
 **不要在 PR 未建立或 E2E 未完成時跑 code review。**
 
@@ -115,8 +120,10 @@ PR 建立後，這個階段的主要工作就完成了。接著：
 
 - 先寫 code 再回頭補 spec／AC。
 - 測試只測 mock，沒有測行為。
+- 只對 AC 寫測試，沒照 repo 的測試慣例補齊，等 code review 或使用者指出才補。
 - 為了讓測試過而改產品行為，或 skip 失敗測試。
 - PR 太大、commit 混在一起，reviewer 無法逐段看。
+- PR description 出現只有 session 內才懂的代號，或同一批情境在不同段落重複列。
 - PR 還沒建立或 E2E 還沒跑完就送 code review。
 - 把 code review 的 triage 塞回這個階段的 gate，讓 PR 遲遲不能進 E2E。
 - 修正後沒有重跑測試，或沒有更新 PR。

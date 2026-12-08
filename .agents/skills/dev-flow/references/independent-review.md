@@ -55,8 +55,34 @@
 6. **查證與決策分離**：reviewer 只查證與建議，不決定 fix／won't fix。
 7. **保存原文**：review 輸出原封不動存到 `review-*.md`，不要只留摘要。
 8. **一次一個關注點**：可以開多個 reviewer（正確性、安全、測試），但每個都要獨立 context，不要讓它們互相污染。
-9. **重大修改後走複查模式**：修正後不重跑一輪全新完整審查，而是「複查」——開**新的** reviewer session，輸入允許包含前一輪 findings 原文與 triage（這是先前 review 結論的唯一例外），任務只有兩個：前一輪 findings 是否確實修好、有沒有帶入新問題。複查確認 → 直接結案進下一階段；沒修好或有新問題 → 修完再複查。適用於 `requirement-review` 的複審與 code review 的複查（分別見 `requirement-review/SKILL.md` 與 `code-review/SKILL.md`）。
+9. **重大修改後走複查模式**：修正後不重跑一輪全新完整審查，而是「複查」——開**新的** reviewer session，輸入允許包含前一輪 findings 原文與 triage（這是先前 review 結論的唯一例外），任務只有兩個：前一輪 findings 是否確實修好、有沒有帶入新問題。複查確認 → 直接結案進下一階段；沒修好或有新問題 → 依「複查收斂」處理。適用於 `requirement-review` 的複審與 code review 的複查（分別見 `requirement-review/SKILL.md` 與 `code-review/SKILL.md`）。
 10. **Memory 衛生**：若 memory／專案文件混有本次需求內容，先排除或改用只含專案知識的摘要。若 harness 自動注入 AGENTS.md／memory，要求 reviewer 忽略與本次任務、技術評估、作者推理有關的內容，並在輸出註明是否受到污染。
+
+## 審查期間凍結
+
+Reviewer 看的必須是同一個版本，複查看的必須只是修正。
+
+- 開 reviewer 前，把 PR head SHA 記進 review log 的「輸入」。
+- Reviewer 跑完前不 push、不改 PR description。
+- 複查的 diff 只能是「對前輪 findings 的修正」。前輪 head 之後若加了非修正的改動（新功能、重構、與 findings 無關的補測試／story），這些改動**不能用複查帶過**：對這些 commit 另跑一輪 full review（範圍限於這些 commit）。
+- 使用者在審查中途要求加東西時，先說明這會讓本輪看的版本過期，請使用者選：取消本輪、改完再審；或等本輪結束，新增的部分另跑 full review。
+
+## 複查收斂（code review）
+
+適用於 `code-review` full／comments 修正後的複查。`requirement-review` 的複審照它自己的準則 6。
+
+- 第一輪複查一定要跑。
+- 複查回報「前輪沒修好」→ 修完再複查。
+- 複查回報新問題時，依新問題決定：
+
+| 新問題 | 處理 |
+| --- | --- |
+| 有 blocker／major，或修正會改產品行為 | 修完再複查 |
+| 只有 minor／nit，且修正不改產品行為（測試、文字、註解） | 主 agent 修完，逐條附**還原驗證**後結案，不再開 reviewer |
+
+- **還原驗證**：把該條的修正還原，確認對應測試變紅，再改回來；指令與輸出記進 review log。要還原的是「這條 finding 的修正本身」，不是另外挑一種改壞法。
+- **上限 2 輪**：第二輪複查後仍需要再複查 → `BLOCKED`，停下由使用者決定（再跑一輪、具名 waiver、或回前面的階段）。
+- 要不要先問使用者再修，依 `config.md` 的 `code_review.fix_policy`：`ask`（預設，triage 後先問）或 `auto`（triage 後直接修，結案時一次回報）。不論哪個，blocker 與 Won't fix 都要回報。
 
 ## 嚴重度定義
 
@@ -92,7 +118,7 @@
 規則：
 
 - **逐條 triage**：每一條 finding 都要逐條確認是否該修；承認要修的必須修完，不能留「之後再說」（硬規則）。
-- **複查**：有接受修正時，修完後發一輪複查 review（新 session，只查證修好與沒帶入新問題）；複查確認 → PASS（硬規則）。
+- **複查**：有接受修正時，修完後發一輪複查 review（新 session，只查證修好與沒帶入新問題）；複查確認 → PASS（硬規則）。之後幾輪照「複查收斂」，最多 2 輪。
 - Blocker／major 不能只寫「之後再說」；要嘛修，要嘛具名 waiver。
 - 不要因為 finding 很多就只挑簡單的修；先處理 correctness 與安全相關的。
 - 修正後重跑測試；行為有變就更新 PR。
@@ -108,7 +134,7 @@
 # Review Log — <TASK-ID> — <種類>
 
 - Reviewer session: <id／時間>
-- 輸入: <diff SHA／plan 版本／comment IDs>
+- 輸入: <PR head SHA／plan 版本／comment IDs>
 - 隔離檢查: <確認沒有違反該審查類型的禁止輸入；或註明污染>
 - 結論: PASS / PASS WITH RISKS / BLOCKED
 
@@ -139,4 +165,6 @@
 - 把 reviewer 的判定當最終決定，沒有區分查證與決策。
 - 只留下「LGTM」，沒有具體檢查。
 - 把 blocker 降級成 minor 只為了通過 gate。
+- Reviewer 還在跑就 push，或把新功能／重構混進修正，用複查帶過。
+- 複查一輪接一輪，只剩 minor／nit 還繼續開 reviewer。
 - Review log 只留摘要，沒有原文與 triage。
