@@ -41,6 +41,27 @@ description: "Dev Flow 初始化：在任務開始前確認 Task ID／repo／bra
 
 找不到的工具不要假裝有；記錄「不可用，需使用者提供資料」。
 
+### repo 的測試慣例
+
+`feature-dev` 的 gate 會逐項對這份清單，所以要在這裡先查清楚「這個 repo 的 PR 除了 AC 測試，還要附什麼」：
+
+- 來源依序：README／CONTRIBUTING／`AGENTS.md`、專案的測試相關 skill、近期幾顆同類已合併 PR 實際附了什麼。
+- 常見項目：新增的檔案要有直接的 unit test、新增的共用 UI 元件要有 Storybook story、覆蓋率門檻、snapshot、a11y 檢查。
+- 查不到或來源互相矛盾 → 問使用者，不要猜；確定沒有額外慣例就寫 `required: []`。
+
+```yaml
+testing:
+  commands:
+    unit: <指令>
+    lint: <指令>
+    typecheck: <指令 | N/A>
+    build: <指令>
+  required:
+    - <例：新增的共用 UI 元件要有 story>
+    - <例：新增的檔案要有直接的 unit test>
+  source: <README／skill／PR 編號>
+```
+
 ## 步驟 3：解析預設 code review skill
 
 `code-review` skill 需要知道要用哪個 review 引擎。依序找：
@@ -66,6 +87,7 @@ code_review:
   engine: <skill-id | builtin>
   source: <path>
   isolation_ok: true/false
+  fix_policy: ask   # ask：triage 後先問使用者再修；auto：直接修，結案時回報
   notes: ...
 ```
 
@@ -103,7 +125,7 @@ requirement_review:
 - 工具可用性
 - code review engine
 - memory 來源（requirement-review 用）
-- 測試指令
+- 測試指令與 repo 測試慣例（`testing`）
 - 產出位置
 
 `state.md` 用 `dev-flow` 的模板。
@@ -126,7 +148,7 @@ Code review engine: <skill-id | builtin>
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | Task ID、repo、branch、工具、code review engine、memory 來源已確認並寫入 `config.md` |
+| `PASS` | Task ID、repo、branch、工具、repo 測試慣例、code review engine、memory 來源已確認並寫入 `config.md` |
 | `BLOCKED` | 缺 repo／branch／需求來源；或工具與環境無法確認 |
 
 ## 反模式

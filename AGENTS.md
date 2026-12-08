@@ -15,7 +15,7 @@
 | 0 | Initial | `initial` | Task ID、repo、branch、工具、code review engine 已確認 |
 | 1 | 需求確認 | `requirement-check` | Requirement Brief 完成；依準則自查通過 |
 | 2 | 技術確認與審查 | `implement-preview` + `requirement-review` | 兩輪 subagent 交互確認完成：程式碼查證假設結案、契約對齊狀態清楚；requirement-review 依 guideline 判斷通過（PASS 或 PASS WITH RISKS）（可跳過需記錄） |
-| 3 | 實作 | `feature-dev` | 依準則判斷通過；實作、AC 測試、PR 五段（含 API 契約與部署順序）完成 |
+| 3 | 實作 | `feature-dev` | 依準則判斷通過；實作、AC 測試、repo 測試慣例、PR 五段（含 API 契約與部署順序）完成 |
 | 4 | E2E | `e2e-verify` | 本機 Playwright 測試進 repo 且通過；結果與證據進 PR（CI 選用） |
 | 5 | Code review | `code-review`（full） | 依準則判斷通過；承認要修的修完並經複查確認；findings 已 triage |
 | 6 | 他人 review | `review-response` + `code-review`（comments） | 依準則判斷通過；每條 comment 經獨立查證、主 agent 決定、回覆、處理；有修正則複查確認 |
@@ -39,6 +39,8 @@
 - Reviewer 只查證與建議；fix／won't fix 由有 context 的實作者決定。
 - 原文存到 `.dev-flow/<TASK-ID>/review-*.md`，不要只留摘要。
 - 修正後若設計或 code 有實質變更：一律走**複查**——新 reviewer session，只查證前一輪 findings 確實修好且沒帶入新問題；確認即結案進下一階段，不重跑一輪完整審查（requirement 的複審、code review 的複查分別見各 skill）。
+- Code review 的複查最多 2 輪；只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案。
+- Reviewer 跑完前不 push、不改 PR description；非修正的改動不能用複查帶過，要另跑 full review。
 
 ## 產出物
 
@@ -62,7 +64,7 @@
 
 - 每個 skill 在 `.agents/skills/<id>/SKILL.md`，frontmatter 要有 `name`（lowercase kebab-case，與資料夾同名）與 `description`。
 - 共用審查規則在 `.agents/skills/dev-flow/references/independent-review.md`。
-- PR 模板在 `.agents/skills/dev-flow/references/pr-template.md`。
+- PR 模板在 `.agents/skills/dev-flow/references/pr-template.md`；PR 的版面與寫法慣例在 `.agents/skills/feature-dev/references/pr-conventions.md`，兩者衝突時以慣例為準。
 - 改完後檢查：frontmatter 可解析、code fence 平衡、表格欄數一致、沒有簡體字。
 - 詳細說明見 `README.md`。
 
@@ -74,6 +76,8 @@
 - 跳過技術確認直接寫 code，或技術確認不跑不查。
 - 讓 reviewer 決定要不要修，實作者沒有自己 triage。
 - 承認要修卻沒修完，或沒有複查 review 就宣告 PASS。
+- Reviewer 還在跑就 push，或只剩 minor／nit 還一輪一輪開複查。
+- 只對 AC 寫測試，沒照 repo 的測試慣例補齊。
 - 在 PR 未建立或 E2E 未完成時就做獨立 code review。
 - 把 `pre-merge-check` 當成可選而跳過 merge readiness。
 - 使用者沒要求就自動跑第二次（pre-merge）code review。

@@ -1,6 +1,8 @@
 # PR Template
 
 > 使用方式：複製到 PR description，刪除不適用的段落。五個必填段落不要刪。
+>
+> 這是通用模板。版面與寫法以 `../../feature-dev/references/pr-conventions.md` 為準；照慣例寫時不用套這份的段落，但五項內容都要有。
 
 ## 需求規格
 

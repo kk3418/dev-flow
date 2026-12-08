@@ -6,14 +6,14 @@
 
 | Skill ID | 階段 | 用途 |
 | --- | --- | --- |
-| `initial` | 0. Initial | 確認任務資訊、解析工具與預設 code review engine、建立 `config.md` |
+| `initial` | 0. Initial | 確認任務資訊、解析工具、repo 測試慣例與預設 code review engine、建立 `config.md` |
 | `dev-flow` | 總控 | 流程狀態機、gate 規則、回溯、審查隔離與 PR 規範 |
 | `requirement-check` | 1. 需求確認 | 檢查 ClickUp 是否有明確 spec、可驗收條件、彼此不矛盾，產出 Requirement Brief |
 | `implement-preview` | 2. 技術確認 | 依 requirement 做技術評估與可行性查證；能本地跑就在本地用 mock data 查證。兩輪 subagent 交互確認即 PASS：一輪程式碼查證（冷讀或熱讀由 subagent 自行判斷）、一輪契約對齊（跨端對齊 API 契約、三方服務查官方文檔） |
 | `requirement-review` | 2. 需求與評估審查 | 技術確認完成後，獨立 reviewer 一起審 requirement＋preview：審需求品質（明確、覆蓋、可驗收）與評估一致（假設結案有據、技術選擇與需求相容）；不讀 ClickUp 原文與各階段 agent 的推理；block 依 guideline 自行判斷，複審 PASS 即直接進實作 |
-| `feature-dev` | 3. 實際開發 | 依 spec 與技術評估實作、依 AC 寫測試、建立 PR（含 API 契約與部署順序） |
+| `feature-dev` | 3. 實際開發 | 依 spec 與技術評估實作、依 AC 與 repo 測試慣例寫測試、建立 PR（含 API 契約與部署順序） |
 | `e2e-verify` | 4. 測試 | 用 Playwright 在本機自動跑 E2E，測試案例留在 repo，結果記錄到 PR |
-| `code-review` | 5/7. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS |
+| `code-review` | 5/7. Code review | 隔離的獨立 code review；支援 full 與人工 comment 查證；修正後複查確認修好且無新問題即 PASS；複查最多 2 輪、審查期間不 push |
 | `review-response` | 6. 他人 review | 獨立查證人工意見，主 agent／實作 agent 逐點決定修正、保留、開票 |
 | `pre-merge-check` | 7. 合併前 | Merge readiness：衝突 PR／分支、合併順序、部署與回滾、PR 完整性；pre-merge code review 選用 |
 | `post-merge-docs` | 8. 合併後 | 更新文件、驗證部署、關閉任務、建立 follow-up |
@@ -184,7 +184,10 @@ README.md
 ├── requirement-check/SKILL.md
 ├── requirement-review/SKILL.md
 ├── implement-preview/SKILL.md
-├── feature-dev/SKILL.md
+├── feature-dev/
+│   ├── SKILL.md
+│   └── references/
+│       └── pr-conventions.md
 ├── e2e-verify/SKILL.md
 ├── code-review/SKILL.md
 ├── review-response/SKILL.md
@@ -196,6 +199,8 @@ README.md
 ## 可自訂的地方
 
 - **預設 code review skill**：在 `.dev-flow/<TASK-ID>/config.md` 指定 `code_review.engine`，或讓 `initial` 自動解析。
+- **修正策略**：`code_review.fix_policy` 設 `ask`（預設）或 `auto`，決定 triage 後要不要先問再修。
+- **repo 測試慣例**：`config.md` 的 `testing.required` 列出 PR 除了 AC 測試還要附什麼（story、覆蓋率等），`feature-dev` 的 gate 逐項對。
 - **需求審查的 memory 來源**：在 `config.md` 指定哪些檔案／MCP 算專案 memory；記得排除需求討論過程與作者推理。
 - **嚴重度定義**：blocker / major / minor / nit 的門檻，依團隊調整。
 - **工件位置**：改用 PR comment、ClickUp 或 `docs/`，只要每個階段都能拿到。

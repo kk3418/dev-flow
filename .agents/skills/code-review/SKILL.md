@@ -91,6 +91,7 @@ Packet：
 - 一次一個 reviewer；需要第二個關注點（例如 security）時另開獨立 session。
 - Reviewer 唯讀：不能 Write／Edit／commit。
 - 保存原文到 `.dev-flow/<TASK-ID>/review-code.md`（pre-merge 可用 `review-merge.md`）。
+- 開之前把 PR head SHA 記進 review log；reviewer 跑完前不 push、不改 PR description（見 `independent-review.md` 的「審查期間凍結」）。
 
 ### Reviewer prompt
 
@@ -200,7 +201,8 @@ Packet：
 
 - 不要盲信 reviewer：它的判定也可能錯。用 code、spec、測試反駁。
 - **硬規則—逐條確認**：每一條 finding 都要逐條確認是否該修；**承認要修的（Fix）必須修完**，不能留「之後再說」。
-- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS；沒修好或有新問題 → 修完再複查。
+- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS；沒修好或有新問題 → 依 `independent-review.md` 的「複查收斂」處理：只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案；最多 2 輪，超過就停下由使用者決定。
+- **硬規則—複查範圍**：複查只看對前輪 findings 的修正。前輪 head 之後加的非修正改動（新功能、重構、無關的補測試／story）另跑 full review，範圍限於這些 commit。
 - **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 若 finding 揭露 spec／設計問題，回到前面的階段。
 
@@ -221,11 +223,11 @@ Packet：
 
 | 結論 | 條件 |
 | --- | --- |
-| `PASS` | 有接受修正時，複查已確認前輪 findings 修好且沒帶入新問題；沒有要修項目時，依準則判斷可進下一階段 |
+| `PASS` | 有接受修正時，複查已確認前輪 findings 修好且沒帶入新問題，或依「複查收斂」以還原驗證結案；沒有要修項目時，依準則判斷可進下一階段 |
 | `PASS WITH RISKS` | 依準則判斷可以繼續，但有需要留意的風險；記錄風險與處理方式 |
-| `BLOCKED` | 依準則判斷不能進（核心行為錯誤、安全／資料風險、複查發現沒修好或帶入新問題、diff 與 PR 描述不一致、reviewer 無法取得必要資訊） |
+| `BLOCKED` | 依準則判斷不能進（核心行為錯誤、安全／資料風險、複查發現沒修好或帶入 blocker／major、複查滿 2 輪仍未收斂、diff 與 PR 描述不一致、reviewer 無法取得必要資訊） |
 
-流程治理維持硬規則：承認要修的必須修完、有修正就要複查、waiver 要具名。
+流程治理維持硬規則：承認要修的必須修完、有修正就要複查、複查最多 2 輪、審查期間不 push、waiver 要具名。
 
 ## 反模式
 
@@ -236,5 +238,7 @@ Packet：
 - 把 reviewer 的判定當成最終決定，沒有區分「查證」與「決策」。
 - 修正後沿用同一個 reviewer（複查也要開新 session）。
 - 承認要修卻沒修完，或沒有複查就宣告 PASS。
+- Reviewer 還在跑就 push，或把非修正的改動混進複查。
+- 只剩 minor／nit 還一輪一輪開複查。
 - 只留「LGTM」，沒有具體證據。
 - 把 blocker 降級成 minor 只為了通過 gate。
