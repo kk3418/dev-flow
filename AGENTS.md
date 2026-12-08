@@ -67,7 +67,7 @@
 ## 修改 skills
 
 - 每個 skill 在 `.agents/skills/<id>/SKILL.md`，frontmatter 要有 `name`（lowercase kebab-case，與資料夾同名）與 `description`。
-- 共用審查規則在 `.agents/skills/dev-flow/references/independent-review.md`。
+- 獨立審查規則（隔離、嚴重度、複查收斂）定義在各 skill 內：`code-review`、`implement-preview`。
 - PR 模板與版面慣例統一在 `.agents/skills/feature-dev/references/pr-conventions.md`，發 PR 時照它。
 - 改完後檢查：frontmatter 可解析、code fence 平衡、表格欄數一致、沒有簡體字。
 - 詳細說明見 `README.md`。

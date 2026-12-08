@@ -106,7 +106,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 **第二層—流程治理（硬規則，不隨判斷改變）**：
 
 - **逐條確認**：review findings 逐條確認是否該修；承認要修的必須修完。
-- **複查**：有接受修正時，修完後發一輪複查 review（新 session、輸入含前一輪 findings 原文與 triage，只查證修好與無新問題）→ 確認即 PASS。Code review 的複查最多 2 輪；只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案（見 `references/independent-review.md` 的「複查收斂」）。
+- **複查**：有接受修正時，修完後發一輪複查 review（新 session、輸入含前一輪 findings 原文與 triage，只查證修好與無新問題）→ 確認即 PASS。Code review 的複查最多 2 輪；只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案（收斂規則見 `code-review` 與 `review-response`）。
 - **審查期間凍結**：reviewer 跑完前不 push、不改 PR description；非修正的改動不能用複查帶過，要另跑 full review。
 - **Waiver 格式**：誰同意、同意什麼、為什麼、何時到期；沒有具名 waiver 的項目不算處理完。
 - **Sign-off gate**：sign-off 類的確認不能由實作者自己宣告通過。
@@ -136,7 +136,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 ## 獨立審查規則
 
-獨立審查的核心在 `code-review`；需求審查併入 `implement-preview` 的程式碼熱讀。詳細協定見 `references/independent-review.md`。
+獨立審查的核心在 `code-review`；需求審查併入 `implement-preview` 的程式碼熱讀。各審查的隔離規則、嚴重度、複查與收斂機制定義在**各自的 skill 內**，沒有另一份共用文件。
 
 | 審查 | Skill | 時機 | 可以讀 | 不要讀 |
 | --- | --- | --- | --- | --- |

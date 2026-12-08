@@ -25,7 +25,18 @@ description: "獨立 code review：自帶審查 guideline，用全新 context �
 
 **觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。
 
-> 嚴重度定義、triage 格式與共用規則見 `../dev-flow/references/independent-review.md`。
+## 嚴重度與決策定義
+
+嚴重度是 finding 的共通詞彙，用來描述證據的分量；gate 結論不靠數嚴重度，依下面的 Gate 準則判斷。
+
+| 嚴重度 | 定義 | 處理 |
+| --- | --- | --- |
+| `blocker` | 安全漏洞、資料遺失、規格核心行為錯誤、build／測試失敗、無法回滾 | 逐條確認；承認要修就必須修完，或具名 waiver |
+| `major` | 可能造成 bug／regression、重要 AC 缺測試、明顯效能或維運風險 | 修正，或開票 + 具名 waiver |
+| `minor` | 邊界案例、可維護性、次要測試缺口 | 可修、可開票、可記錄 |
+| `nit` | 風格、命名、個人偏好 | 可忽略，但不要累積太多 |
+
+Triage 決策：**Fix**（修正＋補測試）／**Won't fix**（附證據與理由）／**Clarify**（需求方／API 擁有者決定）／**Follow-up**（開票，不在這個 PR 做）／**Escalate**（與 reviewer 僵持，找 owner／tech lead 決定）。
 
 ## 團隊設定
 
@@ -88,7 +99,7 @@ Packet：
 - 一次一個 reviewer；需要第二個關注點（例如 security）時另開獨立 session。
 - Reviewer 唯讀：不能 Write／Edit／commit。
 - 保存原文到 `.dev-flow/<TASK-ID>/review-code.md`。
-- 開之前把 PR head SHA 記進 review log；reviewer 跑完前不 push、不改 PR description（見 `independent-review.md` 的「審查期間凍結」）。
+- 開之前把 PR head SHA 記進 review log；**審查期間凍結**：reviewer 跑完前不 push、不改 PR description；使用者在審查中途要求加東西時，先說明這會讓本輪看的版本過期，請使用者選「取消本輪改完再審」或「等本輪結束另跑 full review」。
 
 ### Reviewer prompt
 
@@ -198,15 +209,33 @@ Packet：
 
 - 不要盲信 reviewer：它的判定也可能錯。用 code、spec、測試反駁。
 - **硬規則—逐條確認**：每一條 finding 都要逐條確認是否該修；**承認要修的（Fix）必須修完**，不能留「之後再說」。
-- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS；沒修好或有新問題 → 依 `independent-review.md` 的「複查收斂」處理：只剩 minor／nit 且不改產品行為時，修完附還原驗證即結案；最多 2 輪，超過就停下由使用者決定。
+- **硬規則—複查**：有接受修正時，修完後發一輪**複查 code review**：開新的 reviewer session，輸入為前輪 findings 原文、triage 表、修正後的 diff；只查證「前輪 findings 是否修好、有沒有帶入新問題」。複查確認 → 直接 PASS。**複查收斂**：複查回報新問題時，有 blocker／major 或修正會改產品行為 → 修完再複查；只剩 minor／nit 且不改產品行為 → 修完逐條附**還原驗證**（把修正還原確認對應測試變紅，再改回來，指令與輸出記進 log）後結案，不再開 reviewer。複查最多 2 輪，超過就 `BLOCKED`，停下由使用者決定。
 - **硬規則—複查範圍**：複查只看對前輪 findings 的修正。前輪 head 之後加的非修正改動（新功能、重構、無關的補測試／story）另跑 full review，範圍限於這些 commit。
 - **硬規則—waiver**：不修的項目要有具名 waiver（誰、同意什麼、為什麼、到期）或 follow-up ticket。
 - 若 finding 揭露 spec／設計問題，回到前面的階段。
 
 ## 步驟 4：保存與回報
 
-- 原文存 `.dev-flow/<TASK-ID>/review-code.md` 或 `review-human.md`。
-- Triage 表放在同一份 log。
+- 原文存 `.dev-flow/<TASK-ID>/review-code.md` 或 `review-human.md`，Triage 表放在同一份 log，不要只留摘要。log 建議長這樣：
+
+```markdown
+# Review Log — <TASK-ID> — <full／comments>
+
+- Reviewer session: <id／時間>
+- 輸入: <PR head SHA／comment IDs>
+- 隔離檢查: <確認沒有違反隔離規則；或註明污染>
+- 結論: PASS / PASS WITH RISKS / BLOCKED
+
+## Findings（原文）
+
+<reviewer 輸出，原封不動>
+
+## Triage
+
+| # | 嚴重度 | 問題 | 查證 | 決定 | 理由 | Commit／Ticket |
+| --- | --- | --- | --- | --- | --- | --- |
+```
+
 - 把需要 reviewer 知道的結論回寫 PR（comments 模式回在原 thread）。
 
 ## Gate

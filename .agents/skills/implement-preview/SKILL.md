@@ -61,6 +61,8 @@ description: "技術確認與需求審查：由全新 session 的 subagent 執�
 
 發現需要**改寫需求原文**或**範圍／目標分歧**才能解決的問題時，標記為「需停下詢問使用者（改原文走 addendum）」，不要建議直接修改 `requirement.md`。
 
+嚴重度用共通詞彙描述證據分量（gate 結論依 Gate 準則判斷，不數數量）：`blocker`＝規格核心缺失／AC 不可驗收；`major`＝覆蓋缺漏、與現狀不一致、假設結案無證據；`minor`＝措辭、邊界、假設標示不完整；`nit`＝格式與偏好。
+
 ## 產出
 
 `.dev-flow/<TASK-ID>/preview.md`：
@@ -154,7 +156,7 @@ description: "技術確認與需求審查：由全新 session 的 subagent 執�
 ## 步驟 3：主 agent triage 與收斂
 
 - **自己再查一次，不要盲信**：subagent 可能誤解 codebase 或需求意圖；用 code、spec、重現結果反駁。
-- 需求審查 findings 逐條決定 Fix／Won't fix／Clarify／Follow-up，記 triage 表（格式見 `../dev-flow/references/independent-review.md`）。**需要改寫需求原文或範圍／目標分歧 → 停下詢問使用者**，確認後另寫 `requirement-addendum.md`（標示新增字句）；AC 缺漏、措辭 → 走 addendum 補充。
+- 需求審查 findings 逐條決定並記 triage 表；決策：**Fix**（修正＋補查證）／**Won't fix**（附證據與理由）／**Clarify**（問使用者／owner）／**Follow-up**（開票）。**需要改寫需求原文或範圍／目標分歧 → 停下詢問使用者**，確認後另寫 `requirement-addendum.md`（標示新增字句）；AC 缺漏、措辭 → 走 addendum 補充。
 - 假設不成立 → 回 `requirement-check`（需求根因，走 addendum）或改技術選擇。
 - **對外依賴對齊**：主 agent／使用者帶著 subagent 的契約草案與對方實際對齊；結果（確認／修改／待回）記回 `preview.md`。對方尚未回應不是失敗，但要列進「待確認問題」並帶進風險。沒有對外依賴就標 `N/A`。
 - 有新發現需要補查證 → 帶著該問題再開一個聚焦的 subagent（同樣隔離規則），不用重跑整包。

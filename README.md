@@ -123,7 +123,7 @@ Initial（initial：任務資訊、工具、環境啟動指令）
 
 ### Code review 的審查 guideline
 
-`code-review` 自帶審查 guideline（檢查清單、嚴重度、輸出格式），不套用環境裡其他的 review skill 當引擎。獨立 context、逐條 triage、修正後複查（帶前一輪 findings、只看修好與新問題）都在 skill 內定義；共用規則見 `.agents/skills/dev-flow/references/independent-review.md`。
+`code-review` 自帶審查 guideline（檢查清單、嚴重度、輸出格式、複查收斂），不套用環境裡其他的 review skill 當引擎。獨立 context、逐條 triage、修正後複查（帶前一輪 findings、只看修好與新問題）都在 skill 內定義。
 
 ## 設計原則
 
@@ -167,9 +167,7 @@ README.md
 .agents/skills/               # 跨 agent 的 canonical skill 位置
 ├── initial/SKILL.md
 ├── dev-flow/
-│   ├── SKILL.md
-│   └── references/
-│       └── independent-review.md
+│   └── SKILL.md
 ├── requirement-check/SKILL.md
 ├── implement-preview/SKILL.md
 ├── feature-dev/
