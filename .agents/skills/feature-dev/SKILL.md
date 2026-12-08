@@ -15,6 +15,23 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 - 有 `requirement.md`（R／AC，含 addendum）與 `preview.md`（技術選擇、假設結案清單、風險）。
 - 知道 base branch、PR 大小、feature flag 策略。
 
+## 分工與派發
+
+**預設主 agent 自己做。** 實作與測試共享同一份對 spec 與改動的理解，這是優點；實作沒有獨立性需求，不需要為了流程開 subagent。
+
+什麼時候派發 subagent——依工作量與平行性判斷，不設固定分工：
+
+- 主 context 已經很大（長任務、大量探索）→ 把範圍明確的子任務交出去（例：某模組的 unit test 清單、獨立 AC 的實作）。
+- 可以平行的工作（FE／BE、互相獨立的模組）→ 分開派發再整合。
+- 想要冷一點的測試視角 → 把「寫測試」交給只看 spec＋diff＋repo 慣例的 subagent。
+- 實作裡出現需要被挑戰的東西時（由主 agent 判斷）→ 開**對抗審查** subagent：例如 requirement 沒定義的行為改變、順帶修復某個既有 bug（為什麼這樣修是對的、會不會影響其他呼叫處）、超出 spec 邊界的取捨。照 code-review 的隔離規則，只給 spec＋diff＋repo code（**不給** `preview.md` 與作者推理），任務是「證明這個實作是錯的」——找邊界、攻擊面、與 spec 衝突的路徑。findings 照樣逐條 triage；這是階段內的加強檢查，不取代階段 6 的 code review。
+
+派發規則：
+
+- **Packet 自包含**：相關 AC、`preview.md` 的技術選擇與需求審查 findings、repo 測試慣例（`config.md` 的 `testing`）、要做的範圍與邊界。
+- **主 agent 驗收，不盲信**：跑 lint／typecheck／unit／integration，看 diff 與測試是否真的驗證 AC，而不是只收「做完了」。
+- **Gate 一律由主 agent（實作 agent）判斷**，不因派發而轉移。
+
 ## 步驟 1：實作
 
 ### 規則
