@@ -72,7 +72,8 @@
 - 每個 skill 在 `.agents/skills/<id>/SKILL.md`，frontmatter 要有 `name`（lowercase kebab-case，與資料夾同名）與 `description`。
 - 獨立審查規則（隔離、嚴重度、複查收斂）定義在各 skill 內：`self-review`、`implement-preview`。
 - PR 模板與版面慣例統一在 `.agents/skills/feature-dev/references/pr-conventions.md`，發 PR 時照它。
-- 改完後檢查：frontmatter 可解析、code fence 平衡、表格欄數一致、沒有簡體字。
+- 新增或修改 skill 前先載入 `skill-authoring`：改動該放哪、寫法慣例、跨檔一致性檢查都在那裡。它是維護用的 skill，不屬於流程階段，也不發布到全域。
+- 改完後跑 `node .agents/skills/skill-authoring/scripts/check-skills.mjs`（frontmatter、code fence、表格欄數、簡體字、路徑引用、產出物清單），exit 0 才算過。
 - 詳細說明見 `README.md`。
 
 ## 不要

@@ -16,6 +16,8 @@
 | `review-response` | 7/8. 他人 review＋回覆 | 獨立查證他人意見，實作 agent 逐點決定修正、保留、開票；回覆 PR 留言並 push |
 | `merge` | 9. 合併與收尾 | PR 無阻斷問題且使用者同意時觸發（合併是 sign-off）：檢查並解決合併衝突、全套測試跑一遍、合併、有實質變動才更新 PR 描述；最後依 initial 確認的項目收尾（上線確認、總覽文件、交付文件、卡片完成、follow-up），不適用記 N/A |
 
+另有一個維護用的 skill `skill-authoring`：新增或修改這個 repo 的 skill 時使用（改動該放哪、寫法慣例、跨檔一致性檢查、格式檢查 script）。它不屬於流程階段，也不用發布到其他環境。
+
 ## 使用方式
 
 這個 repo 已經有 `AGENTS.md` 與 `.agents/skills/`。`.agents/skills/` 是跨 agent 的共用位置，OpenCode 會自動發現；`AGENTS.md` 會自動載入。
@@ -170,9 +172,16 @@ README.md
 │   └── references/
 │       └── pr-conventions.md
 ├── behavior-verify/SKILL.md
-├── self-review/SKILL.md
+├── self-review/
+│   ├── SKILL.md
+│   └── scripts/
+│       └── check-isolation.mjs
 ├── review-response/SKILL.md
-└── merge/SKILL.md
+├── merge/SKILL.md
+└── skill-authoring/          # 維護用，不屬於流程階段
+    ├── SKILL.md
+    └── scripts/
+        └── check-skills.mjs
 .claude/skills -> ../.agents/skills  # Claude Code 相容
 ```
 
