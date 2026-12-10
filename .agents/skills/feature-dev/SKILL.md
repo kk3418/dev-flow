@@ -12,7 +12,7 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 ## 前置
 
 - `implement-preview` 的 gate 已通過（或已記錄跳過理由）。
-- 有 `requirement.md`（R／AC，含 addendum）與 `preview.md`（技術選擇、假設結案清單、風險）。
+- 有 `requirement.md`（R／AC，含需求補充）與 `preview.md`（技術選擇、假設結案清單、風險）。
 - 知道 base branch、PR 大小、feature flag 策略。
 
 ## 分工與派發
@@ -50,7 +50,7 @@ description: "依 requirement 與技術評估實作、撰寫測試（AC＋改動
 
 - 只是檔案／步驟與 `preview.md` 不同 → 把實際差異更新回 `preview.md`，繼續；不需要複查。
 - 技術選擇需要改變 → 原查證作廢：回到 `implement-preview`，用隔離 subagent 針對**新的選擇**補一輪聚焦查證（不重跑整包），確認成立才繼續。
-- 發現 spec 有問題 → 回到需求階段（停下詢問使用者，走 addendum），不要自己發明行為。
+- 發現 spec 有問題 → 回到需求階段（停下詢問使用者，走需求補充），不要自己發明行為。
 
 不要用「先這樣，之後再補」把設計問題藏起來；要嘛現在解，要嘛開票並記錄。
 

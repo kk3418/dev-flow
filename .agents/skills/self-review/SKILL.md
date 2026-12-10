@@ -22,10 +22,10 @@ description: "獨立 self-review：自帶審查 guideline，用全新 context �
 
 | 階段 | 模式 | 目的 |
 | --- | --- | --- |
-| PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後對自己 PR 的獨立自審（必要） |
+| PR＋行為測試完成後（dev-flow 階段 6） | full | PR 建立後對自己 PR 的獨立自審（預設要做） |
 | `review-response` | comments | 查證他人 review 的每一條意見 |
 
-**觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行，是必要的。
+**觸發時機**：full 模式只在 PR 已建立、行為測試全部跑完後執行；預設要做，跳過依 `dev-flow` 的跳過規則記理由。
 
 ## 嚴重度與決策定義
 
@@ -142,6 +142,18 @@ Packet：
 最後給結論：PASS / PASS WITH RISKS / BLOCKED
 ```
 
+### 步驟 2b：事後隔離檢查
+
+Prompt 裡的禁令擋不住 reviewer 自己去讀。被污染時它會把「已知的、刻意的」問題吞掉不報，從 findings 看不出少了什麼，所以 reviewer 跑完後、triage 前要查它**實際讀了什麼**：
+
+- 取得 reviewer session 的工具呼叫紀錄（含它再開的子 session），找有沒有讀「絕對不要讀」的東西：`.dev-flow/<TASK-ID>/`、memory、plan、其他 session 的紀錄。
+- 怎麼取得依 harness：Claude Code 的 subagent transcript 是 `~/.claude/projects/<專案>/<session>/subagents/agent-*.jsonl`，在裡面找 `tool_use` 的路徑；其他 harness 用它自己的 session 匯出或紀錄。
+- 乾淨 → 在 review log 的「隔離檢查」寫「已查工具呼叫紀錄，無越界」。
+- 有越界 → 告訴使用者讀了什麼、哪些判斷可能受影響（特別是它判斷「不列入」的），問要不要重跑；受污染的判斷不能當成獨立意見。
+- 拿不到紀錄 → 「隔離檢查」寫「未驗證（原因）」，不要寫成通過。Harness 自動注入的索引（例如 memory 索引）關不掉，註明即可，不算越界。
+
+comments 模式與複查的 reviewer 也照這步做。
+
 ## 模式 2：Comment Verification
 
 用於 `review-response`。Reviewer 只查證他人意見，**不決定要不要修**；決定由主 agent／實作 agent 做。
@@ -225,7 +237,7 @@ Packet：
 
 - Reviewer session: <id／時間>
 - 輸入: <PR head SHA／comment IDs>
-- 隔離檢查: <確認沒有違反隔離規則；或註明污染>
+- 隔離檢查: <已查工具呼叫紀錄，無越界／越界內容與處理／未驗證（原因）>
 - 結論: PASS / PASS WITH RISKS / BLOCKED
 
 ## Findings（原文）
@@ -269,4 +281,5 @@ Packet：
 - Reviewer 還在跑就 push，或把非修正的改動混進複查。
 - 只剩 minor／nit 還一輪一輪開複查。
 - 只留「LGTM」，沒有具體證據。
+- 只看 reviewer 自己說沒被污染，沒查它實際讀了什麼；或拿不到紀錄卻把隔離檢查寫成通過。
 - 把 blocker 降級成 minor 只為了通過 gate。

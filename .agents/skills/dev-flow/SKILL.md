@@ -32,9 +32,13 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 ### 跳過規則
 
-- 階段 2 不得跳過；查證與需求審查的深度依 `implement-preview` 的 guideline 由 agent 判斷，沒有固定流程或輪數。
-- 階段 9 不可跳過：合併前必做衝突檢查與全套測試，且必須由使用者同意觸發（sign-off 不能自己宣告）。收尾項目依 init 確認，不適用記 N/A。
-- 其他階段不得跳過。若真的不適用，記為 `N/A` 並寫理由，不要假裝 PASS。
+每個階段預設都要做；判斷不值得做時可以跳過，**但要記錄理由**。所有階段同一套規則：
+
+- 判斷原則：**跳過這個階段，出錯時的代價多大、多晚才會被發現**。代價小又很快會被下一階段接住的（例：改文案或單一設定值、沿用既有模式、沒有新依賴、不碰契約或 schema → 階段 2 可跳過；沒有可觀察的行為變化 → 階段 5 可跳過）可以跳；改動碰到資料、權限、對外契約、共用元件，或沒人會在後面補看的，不要跳。
+- 跳過時在 `state.md` 的 Waivers 記：哪個階段、理由、跳過後由誰／哪個階段接住風險。Gate 欄寫 `SKIPPED`，不要寫成 `PASS`。
+- 只跳階段的一部分（例：做技術確認但不做需求審查、行為測試只測部分 AC）也一樣記。
+- 跳過理由要讓 PR 的讀者看得到：影響驗證範圍的寫進 PR 的「已知缺口」或「未測」。
+- 跳過的是「做不做這個階段」，不是階段裡的硬規則：做了 self-review 就要守隔離；**合併一律要使用者同意**，這是 sign-off，不屬於可跳過的範圍。
 
 ## Stage 0：Initial
 
@@ -53,8 +57,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 .dev-flow/<TASK-ID>/
 ├── state.md
 ├── config.md
-├── requirement.md
-├── requirement-addendum.md（需要補需求時另寫，標示新增字句，不改 requirement.md）
+├── requirement.md（需求與驗收條件；後續補充寫在同檔的「需求補充」節，不改原文）
 ├── preview.md
 ├── review-self.md
 ├── behavior.md
@@ -75,7 +78,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 - 協作者:
 - 部署單位:
 - 目前階段: <0-9> <名稱>
-- Gate: PASS / PASS WITH RISKS / BLOCKED
+- Gate: PASS / PASS WITH RISKS / BLOCKED / SKIPPED
 - 產出:
 - 未解事項:
 - Waivers:
@@ -109,8 +112,8 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 - **審查期間凍結**：reviewer 跑完前不 push、不改 PR description；非修正的改動不能用複查帶過，要另跑 full review。
 - **Waiver 格式**：誰同意、同意什麼、為什麼、何時到期；沒有具名 waiver 的項目不算處理完。
 - **Sign-off gate**：sign-off 類的確認不能由實作者自己宣告通過。
-- **跳過規則**：階段 2 深度依 guideline；階段 9 不可跳過；其他階段不得跳過（不適用記 `N/A` + 理由）。
-- **不得改寫需求原文**：需求補充一律走 `requirement-addendum.md`；需要改原文時停下詢問使用者。
+- **跳過規則**：所有階段都可依代價判斷跳過，但要在 `state.md` 的 Waivers 記理由，Gate 記 `SKIPPED`；合併仍須使用者同意。
+- **不得改寫需求原文**：需求補充一律寫進 `requirement.md` 的「需求補充」節；超出原需求目的的是 out of scope，不進補充；需要改原文時停下詢問使用者。
 - **事實性階段**（0、5、9）的條件是可驗證的事實（檔案存在、測試通過、部署確認），過就是過、不過就是不過，不走準則判斷；階段 9 另有使用者同意的 sign-off 前提。
 - **不能靠改定義通過 gate**。如果準則太嚴或太鬆，先改流程並記錄，不要事後硬拗結論。
 
@@ -120,15 +123,15 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 | 發現 | 回到 | 重跑 |
 | --- | --- | --- |
-| 需求缺漏、AC 不可驗收、需求矛盾 | 1 需求確認（**先停下詢問使用者**；確認後只另寫 `requirement-addendum.md` 補充並標示新增字句，不改寫 `requirement.md`） | 2 → 3 → 4 → 5 → 6（依序重跑下游 gate） |
-| 需求技術上矛盾／不可行（`implement-preview` 發現） | 1 需求確認（停下詢問 + addendum） | 2 → 3 → 4 → 5 → 6 |
+| 需求缺漏、AC 不可驗收、需求矛盾 | 1 需求確認（**先停下詢問使用者**；確認後寫進 `requirement.md` 的「需求補充」節，不改寫原文） | 2 → 3 → 4 → 5 → 6（依序重跑下游 gate） |
+| 需求技術上矛盾／不可行（`implement-preview` 發現） | 1 需求確認（停下詢問＋需求補充） | 2 → 3 → 4 → 5 → 6 |
 | 技術評估的假設結案無證據、技術選擇與需求相衝突 | 2 技術確認（複查模式：補查證、改技術選擇） | 2 → 3 → 4 → 5 → 6 |
 | 實作時發現技術評估不可行 | 2 技術確認 | 2 → 3 → 4 → 5 → 6 |
 | `self-review` 發現 spec 解讀錯誤 | 1 需求確認 | 1 → 2 → 3 → 4 → 5 → 6 |
 
 回溯後：
 
-1. 更新受影響的工件（requirement 以 addendum 記錄；preview 更新評估）。
+1. 更新受影響的工件（requirement 以需求補充記錄；preview 更新評估）。
 2. 在 `state.md` 記錄「為什麼回頭、改了什麼」。
 3. 重跑所有下游 gate。
 4. requirement 或 preview 有實質變更時，走**複查**：查證 agent 只驗證前一輪 findings 確實修好即 PASS（含 PASS WITH RISKS），直接進下一階段，不重跑一輪完整評估（見 `implement-preview` 的複查模式）。PASS WITH RISKS 可由主 agent 自行判斷是否再跑一輪。
@@ -144,7 +147,7 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 **Self-review 的觸發時機**：PR 已建立且行為測試全部跑完後，才載入 `self-review`（full）。不要在 PR 未建立或行為測試未完成時跑獨立 self-review。
 
-需求審查的 context 規則（`implement-preview` 內執行）：查證與需求審查**一律由全新 session 的 subagent 執行**，與主 agent／需求作者的 context 隔離；審查依據是 `requirement.md` + addendum 與 repo code，不是 ClickUp 原文或需求討論，不要把 ClickUp 原文或討論摘要傳給 subagent。findings 由主 agent triage（查證與決策分離）。
+需求審查的 context 規則（`implement-preview` 內執行）：查證與需求審查**一律由全新 session 的 subagent 執行**，與主 agent／需求作者的 context 隔離；審查依據是 `requirement.md`（含需求補充） 與 repo code，不是 ClickUp 原文或需求討論，不要把 ClickUp 原文或討論摘要傳給 subagent。findings 由主 agent triage（查證與決策分離）。
 
 核心規則：
 
@@ -162,10 +165,10 @@ description: "開發流程總控：Initial 初始化、需求確認、技術確�
 
 PR 必須包含以下五項內容（版面與寫法統一見 `../feature-dev/references/pr-conventions.md`，段落怎麼對應見該檔的對照表）。檢查的是內容有沒有，不是有沒有五個同名段落：
 
-1. **需求規格**：ClickUp 連結、摘要、AC 清單（以 `requirement.md` + addendum 為準）。
+1. **需求規格**：ClickUp 連結、摘要、AC 清單（以 `requirement.md`（含需求補充） 為準）。
 2. **改了什麼**：整體說明；較大的 PR 逐 commit 列出 SHA 與說明。
 3. **行為變動**：使用者可見、**API 契約**、資料／遷移、設定／權限、效能、向後相容。
-4. **行為測試清單**：測試名稱、對應 AC、檔案、結果、證據；以及未自動化的缺口。
+4. **行為測試清單**：驗證過的情境與結果、未自動化的缺口（照 PR 慣例列在手測清單；AC 對應與證據路徑留在 `behavior.md`）。
 5. **合併策略**：合併順序、可能衝突的 PR／分支、衝突解法、**部署順序**、feature flag、**回滾**。
 
 原 API 對齊階段的產出（API 契約、部署順序、rollback）**由實作 agent 在發 PR 時寫進第 3、5 段**，不再是獨立階段的 sign-off。`implement-preview` 的技術選擇與風險記錄在 `preview.md`，實作時採納並在 PR 裡交代。
@@ -199,7 +202,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 
 - 沒有 spec／AC 就開始寫程式。
 - 用「應該就是這樣」補規格，沒有標成假設並找人確認。
-- 跳過技術確認直接寫 code；或技術確認不跑不查，用「應該可以」當結論。
+- 跳過階段卻沒記理由，或把跳過記成 `PASS`；技術確認不跑不查，用「應該可以」當結論。
 - 需求核心或高風險的假設（schema、對外 API、安全）只靠猜，把地雷留給實作階段。
 - 需求審查只在文件層面互讀，沒有對照程式碼驗證需求與現狀一致。
 - 把部署順序／API 契約留到合併前才補，而不是發 PR 時就寫。
@@ -215,7 +218,7 @@ Waivers: <具名 waiver；沒有就寫「無」>
 - 在 `merge` 重做逐行 self-review；正確性由階段 6 的 `self-review` 把關。
 - 使用者沒同意就合併，或沒做衝突檢查與全套測試就合併。
 - 為了讓測試過而改產品行為，或把失敗測試 skip 掉。
-- 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者、另寫 addendum。
+- 需要改需求時直接改寫 `requirement.md`，沒有停下詢問使用者、寫進「需求補充」節。
 - PR 很大、沒有逐 commit 說明，卻要求別人 review。
 - 合併前才發現 migration 順序或 feature flag 有問題。
 - 合併後該收的沒收：文件有變動不更新、卡片不關、follow-up 不追；或項目不適用卻假裝做了。
